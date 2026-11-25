@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add room block creation use case`
 
-- [ ] 1.1 Escribir los tests unitarios de `validateBookingSchedule` con `maxDurationMinutes` 720 (acepta 08:00 a 20:00, rechaza más de 12 h con `INVALID_DURATION`, mantiene el orden de las demás reglas) y de `createRoomBlock` con un repositorio en memoria (valida el horario antes de insertar, recorta `notes`, nota en blanco → `null`, registra al administrador como creador), y registrar el RED
-- [ ] 1.2 Implementar el parámetro de duración máxima, `NewRoomBlock`, `createBlock` en el puerto `RoomBlockRepository` y `createRoomBlock` (design, decisiones 1 y 2); verificar que los tests 1.1 y los de `booking-rules` y `create-booking` pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `validateBookingSchedule` con `maxDurationMinutes` 720 (acepta 08:00 a 20:00, rechaza más de 12 h con `INVALID_DURATION`, mantiene el orden de las demás reglas) y de `createRoomBlock` con un repositorio en memoria (valida el horario antes de insertar, recorta `notes`, nota en blanco → `null`, registra al administrador como creador), y registrar el RED
+- [x] 1.2 Implementar el parámetro de duración máxima, `NewRoomBlock`, `createBlock` en el puerto `RoomBlockRepository` y `createRoomBlock` (design, decisiones 1 y 2); verificar que los tests 1.1 y los de `booking-rules` y `create-booking` pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Persistencia de bloqueos
 
@@ -31,6 +31,11 @@ Commit propuesto: `feat(api): add admin room block endpoint`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/domain/booking-rules.test.ts` (custom maximum duration), `test/bookings/application/create-room-block.test.ts` | `expected 'INVALID_DURATION' to be undefined` para 08:00 a 20:00 y el mensaje seguía diciendo 8 horas; `Cannot find module` para `create-room-block.js`. Los tests de "más de 12 horas" y "mantiene las demás reglas" pasaban desde el inicio porque fijan comportamiento ya compartido con las reservas |
+
+## Notas de implementación
+
+- `createBlock` se declaró en un puerto propio, `RoomBlockRepository`, y no en `AdminBookingRepository` como decía el design: agregarlo a ese puerto dejaba `KyselyBookingRepository` sin compilar hasta el grupo 2 y el commit del grupo 1 no pasaba `typecheck`. El adaptador implementa ambos puertos en el grupo 2.
 
 ## Workflow follow-up
 

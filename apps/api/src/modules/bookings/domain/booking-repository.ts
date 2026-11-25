@@ -5,6 +5,7 @@ import type {
   BookingDetail,
   BookingFilters,
   NewBooking,
+  NewRoomBlock,
 } from './booking.js';
 
 export interface BookingRepository {
@@ -23,6 +24,10 @@ export interface CompanyBookingRepository {
     cancelledByUserId: string,
     now: Date,
   ): Promise<BookingDetail | undefined>;
+}
+
+export interface RoomBlockRepository {
+  createBlock(block: NewRoomBlock): Promise<AdminBookingDetail>;
 }
 
 export interface AdminBookingRepository {
