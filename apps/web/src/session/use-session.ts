@@ -1,7 +1,7 @@
 import { sessionUserSchema, type SessionUser } from '@fontanella/shared';
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiRequest } from '../api/api-request';
-import { sessionQueryKey } from './session-cache';
+import { endSession, sessionQueryKey } from './session-cache';
 
 async function fetchSession(): Promise<SessionUser | null> {
   try {
@@ -32,6 +32,17 @@ export function useLogin() {
       apiRequest('/auth/login', { method: 'POST', body: { userId }, schema: sessionUserSchema }),
     onSuccess: (user) => {
       queryClient.setQueryData(sessionQueryKey, user);
+    },
+  });
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => apiRequest('/auth/logout', { method: 'POST' }),
+    onSettled: () => {
+      endSession(queryClient);
     },
   });
 }

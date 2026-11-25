@@ -30,10 +30,10 @@ Commit propuesto: `feat(web): add demo login and protected routes`
 
 Commit propuesto: `feat(web): add logout action`
 
-- [ ] 4.1 Escribir los tests de `useLogout` con `renderApp` y MSW (escenarios de "Cierre de sesión" de `web-session`: `204` lleva al login y una ruta protegida posterior redirige al login; error de red también lleva al login; la sesión queda en `null` y la caché sin otras consultas), y registrar el RED
-- [ ] 4.2 Implementar `useLogout` reutilizando `endSession`, sin componentes de interfaz (design, decisión 4); verificar que los tests 4.1 y los del grupo 3 pasan (GREEN)
-- [ ] 4.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: login como cliente, recarga sin perder la sesión, `/admin` redirige a `/`; login como administrador y acceso a `/admin/companies` y `/admin/metrics`
-- [ ] 4.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 4.1 Escribir los tests de `useLogout` con `renderApp` y MSW (escenarios de "Cierre de sesión" de `web-session`: `204` lleva al login y una ruta protegida posterior redirige al login; error de red también lleva al login; la sesión queda en `null` y la caché sin otras consultas), y registrar el RED
+- [x] 4.2 Implementar `useLogout` reutilizando `endSession`, sin componentes de interfaz (design, decisión 4); verificar que los tests 4.1 y los del grupo 3 pasan (GREEN)
+- [x] 4.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: login como cliente, recarga sin perder la sesión, `/admin` redirige a `/`; login como administrador y acceso a `/admin/companies` y `/admin/metrics`
+- [x] 4.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -41,6 +41,7 @@ Commit propuesto: `feat(web): add logout action`
 |---|---|---|
 | 2.1 | `test/api/api-request.test.ts` (7 tests), `test/errors/get-error-message.test.ts` (6 tests), `test/errors/notify-error.test.tsx` (2 tests) | `Failed to resolve import "../../src/api/api-request"`: no existían el cliente ni los mensajes. Se agregó un caso no listado en la tarea: una respuesta `200` que no cumple el schema también produce `ApiError` sin código |
 | 3.1 | `test/api/query-client.test.ts` (2 tests), `test/login/login-page.test.tsx` (5 tests), `test/session/routes.test.tsx` (7 tests), `test/session/session-expiry.test.tsx` (2 tests) | `Failed to resolve import "../src/api/query-client"`: no existían el `queryClient`, la sesión, las guardas, el login ni el router |
+| 4.1 | `test/session/logout.test.tsx` (2 tests) | `TypeError: useLogout is not a function`: el hook no existía |
 
 ## Notas de implementación
 
@@ -48,6 +49,8 @@ Commit propuesto: `feat(web): add logout action`
 - El test de humo del grupo 1 (`test/app.test.tsx`) se eliminó: verificaba un título provisional que la aplicación ya no muestra, y los tests de rutas cubren el arranque con los mismos providers.
 - `RequireSession` muestra un mensaje con "Reintentar" si `/auth/me` falla con un error distinto de `401` (por ejemplo, la API caída). Los specs no lo piden; es el mínimo para no dejar la pantalla en blanco.
 - Las guardas reaccionan a la sesión en caché: el login y el `401` solo actualizan `['session']`, y la redirección la hace la guarda, sin llamar a `navigate`.
+- Los tests de `useLogout` montan la aplicación con `renderApp` y ejecutan el hook con `renderHook` sobre el mismo `queryClient`: no hay botón de cierre de sesión hasta que exista el diseño.
+- Tarea 4.3, verificación previa por HTTP a través del proxy de Vite contra la API local: `demo-users` devuelve 5 usuarios (1 administrador), login de cliente `200`, `/auth/me` con su empresa, logout `204`, `/auth/me` posterior `401`, y las rutas de la SPA responden `200`. Verificado luego en el navegador por el desarrollador: login de cliente, recarga sin perder la sesión, `/admin` redirige a `/`; login de administrador, `/admin/companies` y `/admin/metrics`, y `/my-bookings` redirige a `/admin`.
 
 ## Workflow follow-up
 
