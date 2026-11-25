@@ -14,9 +14,9 @@ Commit propuesto: `chore(web): scaffold web app`
 
 Commit propuesto: `feat(web): add api client and error messages`
 
-- [ ] 2.1 Escribir los tests de `apiRequest` con MSW (respuesta válida parseada con su schema, `204` sin cuerpo, error con formato de la API → `ApiError` con `code` y `requestId`, `502` HTML → `ApiError` con código `null`, fallo de red → `NetworkError`, envío de la cookie con `same-origin`) y de `getErrorMessage` y `notifyError` (escenarios de `web-error-messages`: `ROOM_NOT_AVAILABLE`, `OUTSIDE_BUSINESS_HOURS`, código desconocido, sin formato, sin conexión, referencia `requestId` en la notificación), y registrar el RED
-- [ ] 2.2 Implementar `apiRequest`, `ApiError`, `NetworkError`, `errorMessages` como `Record<ErrorCode, string>` con los textos de D11 y los nuevos en español neutro, `getErrorMessage` y `notifyError` (design, decisiones 2 y 3); verificar que los tests 2.1 pasan (GREEN) y que borrar un mensaje del mapa hace fallar `pnpm typecheck`
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de `apiRequest` con MSW (respuesta válida parseada con su schema, `204` sin cuerpo, error con formato de la API → `ApiError` con `code` y `requestId`, `502` HTML → `ApiError` con código `null`, fallo de red → `NetworkError`, envío de la cookie con `same-origin`) y de `getErrorMessage` y `notifyError` (escenarios de `web-error-messages`: `ROOM_NOT_AVAILABLE`, `OUTSIDE_BUSINESS_HOURS`, código desconocido, sin formato, sin conexión, referencia `requestId` en la notificación), y registrar el RED
+- [x] 2.2 Implementar `apiRequest`, `ApiError`, `NetworkError`, `errorMessages` como `Record<ErrorCode, string>` con los textos de D11 y los nuevos en español neutro, `getErrorMessage` y `notifyError` (design, decisiones 2 y 3); verificar que los tests 2.1 pasan (GREEN) y que borrar un mensaje del mapa hace fallar `pnpm typecheck`
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Login de demostración y rutas protegidas
 
@@ -39,6 +39,11 @@ Commit propuesto: `feat(web): add role layouts and logout`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 2.1 | `test/api/api-request.test.ts` (7 tests), `test/errors/get-error-message.test.ts` (6 tests), `test/errors/notify-error.test.tsx` (2 tests) | `Failed to resolve import "../../src/api/api-request"`: no existían el cliente ni los mensajes. Se agregó un caso no listado en la tarea: una respuesta `200` que no cumple el schema también produce `ApiError` sin código |
+
+## Notas de implementación
+
+- MSW 3 renombró la opción `onUnhandledRequest` a `onUnhandledFrame`. Con el nombre anterior la opción se ignoraba y una solicitud sin handler no hacía fallar el test; lo detectó `pnpm typecheck` en la tarea 2.3.
 
 ## Workflow follow-up
 
