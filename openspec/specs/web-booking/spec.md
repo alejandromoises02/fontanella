@@ -64,12 +64,13 @@ Cuando la fecha elegida es hoy, la grilla SHALL marcar la hora actual con una l�
 
 ### Requirement: Formulario de reserva
 
-Al elegir un bloque libre, la interfaz SHALL abrir un formulario con la sala, la fecha y el inicio precargados. El fin SHALL elegirse entre los horarios posibles: desde 30 minutos después del inicio, sin incluir bloques que no estén libres y hasta 8 horas de duración. El valor inicial del fin SHALL ser 30 minutos después del inicio.
+Al elegir un bloque libre, la interfaz SHALL abrir un formulario con la instalación, la sala, la fecha y el inicio precargados. El fin SHALL elegirse entre los horarios posibles: desde 30 minutos después del inicio, sin incluir bloques que no estén libres y hasta 8 horas de duración. El valor inicial del fin SHALL ser 30 minutos después del inicio.
 
 #### Scenario: Horarios de fin posibles
 
 - **WHEN** el cliente elige el bloque libre de las 10:00 y el siguiente bloque no libre de esa sala empieza a las 11:30
-- **THEN** el formulario ofrece como fin 10:30, 11:00 y 11:30, con 10:30 seleccionado
+- **THEN** el formulario muestra la instalación de la sala
+- **AND** el formulario ofrece como fin 10:30, 11:00 y 11:30, con 10:30 seleccionado
 
 #### Scenario: Cancelar el formulario
 

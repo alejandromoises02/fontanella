@@ -6,6 +6,7 @@ import { formatLongDate, formatTime } from './time';
 
 interface BookingModalProps {
   selection: SlotSelection;
+  facilityName: string;
   date: string;
   submitting: boolean;
   onClose: () => void;
@@ -14,6 +15,7 @@ interface BookingModalProps {
 
 export function BookingModal({
   selection,
+  facilityName,
   date,
   submitting,
   onClose,
@@ -27,6 +29,7 @@ export function BookingModal({
   return (
     <Modal opened onClose={onClose} title={`Reservar ${room.name}`} centered>
       <Stack>
+        <Detail label="Instalación" value={facilityName} />
         <Detail label="Sala" value={`${room.name}, ${room.capacity} personas`} />
         <Detail label="Fecha" value={formatLongDate(date)} />
         <Detail label="Inicio" value={formatTime(startsAt)} />

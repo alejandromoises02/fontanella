@@ -27,11 +27,12 @@ async function openForm(slot = 'Boardroom, 10:00') {
 }
 
 describe('Booking form', () => {
-  it('offers the possible ends with 30 minutes selected', async () => {
+  it('shows the facility and offers the possible ends with 30 minutes selected', async () => {
     const availability = availabilitySequence({ [ROOM.boardroom]: { 7: 'occupied' } });
     server.use(sessionHandler(clientUser), availability.handler);
     const { user, dialog } = await openForm();
 
+    expect(within(dialog).getByText('Downtown')).toBeInTheDocument();
     expect(within(dialog).getByText('jueves, 26 de noviembre')).toBeInTheDocument();
     expect(within(dialog).getByText('10:00')).toBeInTheDocument();
     const end = within(dialog).getByRole('combobox', { name: 'Fin' });
