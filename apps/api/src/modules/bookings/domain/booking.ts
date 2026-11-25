@@ -33,3 +33,30 @@ export interface BookingFilters {
   page: number;
   pageSize: number;
 }
+
+export interface AdminBookingDetail {
+  id: string;
+  type: 'booking' | 'block';
+  company: { id: string; name: string } | null;
+  room: { id: string; name: string };
+  facility: { id: string; name: string };
+  blockType: string | null;
+  notes: string | null;
+  startsAt: Date;
+  endsAt: Date;
+  status: BookingStatus;
+  createdBy: { id: string; name: string };
+  createdAt: Date;
+  cancellation: {
+    cancelledAt: Date;
+    cancelledBy: { id: string; name: string; role: 'client' | 'admin' };
+    reason: string | null;
+  } | null;
+}
+
+export interface AdminBookingFilters extends BookingFilters {
+  companyId?: string;
+  roomId?: string;
+  facilityId?: string;
+  type?: 'booking' | 'block';
+}

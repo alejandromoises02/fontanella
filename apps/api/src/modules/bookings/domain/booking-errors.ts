@@ -32,3 +32,10 @@ export class BookingAlreadyStartedError extends Error {
     this.name = 'BookingAlreadyStartedError';
   }
 }
+
+export class CancellationReasonRequiredError extends Error {
+  constructor() {
+    super('A cancellation reason is required');
+    this.name = 'CancellationReasonRequiredError';
+  }
+}

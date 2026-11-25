@@ -11,12 +11,14 @@ import {
   DEFAULT_LOGIN_RATE_LIMIT,
   resolveActiveUser,
 } from './modules/auth/auth.routes.js';
+import { cancelBookingAsAdmin } from './modules/bookings/application/cancel-booking-as-admin.js';
 import { cancelBooking } from './modules/bookings/application/cancel-booking.js';
 import { createBooking } from './modules/bookings/application/create-booking.js';
 import {
   bookingRoutes,
   DEFAULT_BOOKING_RATE_LIMIT,
 } from './modules/bookings/http/booking.routes.js';
+import { adminBookingRoutes } from './modules/bookings/http/admin-booking.routes.js';
 import { KyselyBookingRepository } from './modules/bookings/infrastructure/kysely-booking-repository.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { roomsRoutes } from './modules/rooms/rooms.routes.js';
@@ -88,6 +90,11 @@ export function buildApp(options: AppOptions) {
     cancelBooking: cancelBooking({ repository: bookingRepository, clock }),
     companyBookings: bookingRepository,
     createRateLimit: options.bookingRateLimit ?? DEFAULT_BOOKING_RATE_LIMIT,
+  });
+  app.register(adminBookingRoutes, {
+    prefix: '/api/v1/admin',
+    adminBookings: bookingRepository,
+    cancelBookingAsAdmin: cancelBookingAsAdmin({ repository: bookingRepository, clock }),
   });
 
   return app;

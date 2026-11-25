@@ -1,4 +1,11 @@
-import type { Booking, BookingDetail, BookingFilters, NewBooking } from './booking.js';
+import type {
+  AdminBookingDetail,
+  AdminBookingFilters,
+  Booking,
+  BookingDetail,
+  BookingFilters,
+  NewBooking,
+} from './booking.js';
 
 export interface BookingRepository {
   create(newBooking: NewBooking): Promise<Booking>;
@@ -16,4 +23,15 @@ export interface CompanyBookingRepository {
     cancelledByUserId: string,
     now: Date,
   ): Promise<BookingDetail | undefined>;
+}
+
+export interface AdminBookingRepository {
+  findById(bookingId: string): Promise<AdminBookingDetail | undefined>;
+  listAll(filters: AdminBookingFilters): Promise<{ items: AdminBookingDetail[]; total: number }>;
+  cancelAsAdmin(
+    bookingId: string,
+    adminUserId: string,
+    reason: string,
+    now: Date,
+  ): Promise<AdminBookingDetail | undefined>;
 }
