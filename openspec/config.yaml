@@ -4,37 +4,7 @@ context: |
   Write all OpenSpec artifacts (proposals, specs, designs, tasks) in neutral Spanish (castellano neutro, sin voseo).
   Source code, identifiers, code comments, test names, and commit messages are written in English.
   Development follows TDD locally: for each scenario, write the test, observe it fail (RED), implement (GREEN), refactor.
+  Never create a commit without explicit approval from the developer: present the changes and the proposed message, then wait.
   Every commit must pass all tests; failing tests are never committed. Record the observed RED (failing test and reason) in the change's tasks.
   A test may only be modified when the test itself was wrong (e.g. it did not reflect the spec), never to hide a code defect; explain the reason in the commit body.
-  Project decisions live in docs/decisions.md (D1-D18); proposals and specs must stay consistent with them.
-
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Project decisions live in docs/decisions.md; proposals and specs must stay consistent with them.
