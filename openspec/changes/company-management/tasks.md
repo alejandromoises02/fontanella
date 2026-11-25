@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): reject bookings of inactive companies`
 
-- [ ] 1.1 Escribir los tests de integración de `KyselyBookingRepository.create` (empresa dada de baja → `CompanyInactiveError` sin insertar; una baja que espera a una reserva sin confirmar y otra que se confirma primero), el test de la traducción de `CompanyInactiveError` a `401 COMPANY_INACTIVE`, y registrar el RED
-- [ ] 1.2 Implementar `CompanyInactiveError`, el insert condicionado con `FOR SHARE` en `create` y su traducción en `toHttpError` (design, decisión 4); verificar que los tests 1.1 y los de `create-booking` y `bookings` siguen en verde (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests de integración de `KyselyBookingRepository.create` (empresa dada de baja → `CompanyInactiveError` sin insertar; una baja que espera a una reserva sin confirmar y otra que se confirma primero), el test de la traducción de `CompanyInactiveError` a `401 COMPANY_INACTIVE`, y registrar el RED
+- [x] 1.2 Implementar `CompanyInactiveError`, el insert condicionado con `FOR SHARE` en `create` y su traducción en `toHttpError` (design, decisión 4); verificar que los tests 1.1 y los de `create-booking` y `bookings` siguen en verde (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Repositorio de empresas
 
@@ -31,6 +31,12 @@ Commit propuesto: `feat(api): add admin company endpoints`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/infrastructure/active-company-booking.test.ts`, `test/bookings/http/booking-errors-http.test.ts` | `promise resolved instead of rejecting`: una empresa dada de baja podía reservar y una reserva esperaba sin efecto a una baja sin confirmar; la baja no esperaba a una reserva sin confirmar (`expected false to be true`); `CompanyInactiveError is not a constructor`. El test de dos reservas de la misma empresa sin esperas pasaba desde el inicio: fija que `FOR SHARE` no serializa reservas entre sí |
+
+## Notas de implementación
+
+- La verificación de empresa activa se hizo con un único `INSERT ... SELECT ... FOR SHARE` y no con una transacción de dos sentencias como decía el design: el repositorio se usa sobre transacciones abiertas en los tests de concurrencia existentes y Kysely no admite transacciones anidadas. Se actualizó el design.
+- El caso de la baja confirmada después del hook de acceso no se puede provocar por HTTP sin controlar el orden de las transacciones; se probó en el repositorio con transacciones abiertas y por HTTP solo la traducción del error.
 
 ## Workflow follow-up
 

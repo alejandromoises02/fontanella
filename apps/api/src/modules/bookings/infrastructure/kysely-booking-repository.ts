@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely';
+import { type Kysely, sql } from 'kysely';
 import type { Database } from '../../../shared/database/schema.js';
 import type {
   AdminBookingDetail,
@@ -9,7 +9,11 @@ import type {
   NewBooking,
   NewRoomBlock,
 } from '../domain/booking.js';
-import { RoomNotAvailableError, RoomNotFoundError } from '../domain/booking-errors.js';
+import {
+  CompanyInactiveError,
+  RoomNotAvailableError,
+  RoomNotFoundError,
+} from '../domain/booking-errors.js';
 import type {
   AdminBookingRepository,
   BookingRepository,
@@ -43,23 +47,33 @@ export class KyselyBookingRepository
   constructor(private readonly db: Kysely<Database>) {}
 
   async create(newBooking: NewBooking): Promise<Booking> {
-    try {
-      const row = await this.db
-        .insertInto('bookings')
-        .values({
-          type: 'booking',
-          room_id: newBooking.roomId,
-          company_id: newBooking.companyId,
-          created_by_user_id: newBooking.createdByUserId,
-          starts_at: newBooking.startsAt,
-          ends_at: newBooking.endsAt,
-        })
-        .returning(['id', 'status', 'created_at'])
-        .executeTakeFirstOrThrow();
-      return { ...newBooking, id: row.id, status: row.status, createdAt: row.created_at };
-    } catch (error) {
-      throw toDomainError(error);
+    const row = await this.db
+      .insertInto('bookings')
+      .columns(['type', 'room_id', 'company_id', 'created_by_user_id', 'starts_at', 'ends_at'])
+      .expression(
+        this.db
+          .selectFrom('companies')
+          .select([
+            sql.lit('booking').as('type'),
+            sql`${newBooking.roomId}::uuid`.as('room_id'),
+            'companies.id',
+            sql`${newBooking.createdByUserId}::uuid`.as('created_by_user_id'),
+            sql`${newBooking.startsAt}::timestamptz`.as('starts_at'),
+            sql`${newBooking.endsAt}::timestamptz`.as('ends_at'),
+          ])
+          .where('companies.id', '=', newBooking.companyId)
+          .where('companies.deleted_at', 'is', null)
+          .forShare(),
+      )
+      .returning(['id', 'status', 'created_at'])
+      .executeTakeFirst()
+      .catch((error: unknown) => {
+        throw toDomainError(error);
+      });
+    if (!row) {
+      throw new CompanyInactiveError();
     }
+    return { ...newBooking, id: row.id, status: row.status, createdAt: row.created_at };
   }
 
   private detailQuery(companyId: string, filters: Partial<BookingFilters> = {}) {
