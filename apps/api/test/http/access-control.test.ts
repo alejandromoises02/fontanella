@@ -116,6 +116,10 @@ describe('access control', () => {
       expect(levels.get('POST /api/v1/admin/companies')).toBe('admin');
       expect(levels.get('GET /api/v1/admin/companies/:id/deletion-preview')).toBe('admin');
       expect(levels.get('DELETE /api/v1/admin/companies/:id')).toBe('admin');
+      expect(levels.get('GET /api/v1/admin/metrics/occupancy')).toBe('admin');
+      expect(levels.get('GET /api/v1/admin/metrics/companies')).toBe('admin');
+      expect(levels.get('GET /api/v1/admin/metrics/heatmap')).toBe('admin');
+      expect(levels.get('GET /api/v1/admin/metrics/segments')).toBe('admin');
       expect(levels.get('GET /api/docs/json')).toBe('public');
     });
 
