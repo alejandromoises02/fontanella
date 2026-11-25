@@ -14,9 +14,9 @@ Commit propuesto: `feat(api): add admin booking cancellation use case`
 
 Commit propuesto: `feat(api): add admin booking queries`
 
-- [ ] 2.1 Escribir los tests de integración de `findById`, `listAll` (todas las empresas y bloqueos, filtros por empresa, sala, instalación, estado, tipo y fechas, paginación, creador y quién canceló) y `cancelAsAdmin` (cancela una iniciada con motivo, no cancela una ya cancelada), y registrar el RED
-- [ ] 2.2 Implementar los tres métodos en `KyselyBookingRepository` (design, decisiones 1 y 4); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de integración de `findById`, `listAll` (todas las empresas y bloqueos, filtros por empresa, sala, instalación, estado, tipo y fechas, paginación, creador y quién canceló) y `cancelAsAdmin` (cancela una iniciada con motivo, no cancela una ya cancelada), y registrar el RED
+- [x] 2.2 Implementar los tres métodos en `KyselyBookingRepository` (design, decisiones 1 y 4); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoints de administración de reservas
 
@@ -32,6 +32,7 @@ Commit propuesto: `feat(api): add admin booking endpoints`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/bookings/application/cancel-booking-as-admin.test.ts` (5 tests), `test/bookings/domain/cancellation-reason.test.ts` | `Cannot find module` para `cancel-booking-as-admin.js` y `normalizeCancellationReason is not a function`. **Falso positivo:** los 3 tests de "motivo requerido" pasaban porque `CancellationReasonRequiredError` aún no existía, el import valía `undefined` y `toThrow(undefined)` acepta cualquier error. Tras implementar validan la clase correcta |
+| 2.1 | `test/bookings/infrastructure/admin-booking-queries.test.ts` (11 tests) | `repository.listAll` / `findById` / `cancelAsAdmin is not a function`: el adaptador no implementaba `AdminBookingRepository` |
 
 ## Workflow follow-up
 

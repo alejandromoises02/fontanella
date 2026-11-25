@@ -1,8 +1,19 @@
 import type { Kysely } from 'kysely';
 import type { Database } from '../../../shared/database/schema.js';
-import type { Booking, BookingDetail, BookingFilters, NewBooking } from '../domain/booking.js';
+import type {
+  AdminBookingDetail,
+  AdminBookingFilters,
+  Booking,
+  BookingDetail,
+  BookingFilters,
+  NewBooking,
+} from '../domain/booking.js';
 import { RoomNotAvailableError, RoomNotFoundError } from '../domain/booking-errors.js';
-import type { BookingRepository, CompanyBookingRepository } from '../domain/booking-repository.js';
+import type {
+  AdminBookingRepository,
+  BookingRepository,
+  CompanyBookingRepository,
+} from '../domain/booking-repository.js';
 
 interface PostgresError {
   code?: string;
@@ -20,7 +31,9 @@ function toDomainError(error: unknown): unknown {
   return error;
 }
 
-export class KyselyBookingRepository implements BookingRepository, CompanyBookingRepository {
+export class KyselyBookingRepository
+  implements BookingRepository, CompanyBookingRepository, AdminBookingRepository
+{
   constructor(private readonly db: Kysely<Database>) {}
 
   async create(newBooking: NewBooking): Promise<Booking> {
@@ -151,5 +164,140 @@ export class KyselyBookingRepository implements BookingRepository, CompanyBookin
       .returning('id')
       .executeTakeFirst();
     return updated ? this.findForCompany(companyId, bookingId) : undefined;
+  }
+
+  private adminQuery(filters: Partial<AdminBookingFilters> = {}) {
+    let query = this.db
+      .selectFrom('bookings')
+      .innerJoin('rooms', 'rooms.id', 'bookings.room_id')
+      .innerJoin('facilities', 'facilities.id', 'rooms.facility_id')
+      .leftJoin('companies', 'companies.id', 'bookings.company_id')
+      .innerJoin('users as creator', 'creator.id', 'bookings.created_by_user_id')
+      .leftJoin('users as canceller', 'canceller.id', 'bookings.cancelled_by_user_id');
+    if (filters.companyId) {
+      query = query.where('bookings.company_id', '=', filters.companyId);
+    }
+    if (filters.roomId) {
+      query = query.where('bookings.room_id', '=', filters.roomId);
+    }
+    if (filters.facilityId) {
+      query = query.where('rooms.facility_id', '=', filters.facilityId);
+    }
+    if (filters.status) {
+      query = query.where('bookings.status', '=', filters.status);
+    }
+    if (filters.type) {
+      query = query.where('bookings.type', '=', filters.type);
+    }
+    if (filters.startsFrom) {
+      query = query.where('bookings.starts_at', '>=', filters.startsFrom);
+    }
+    if (filters.startsBefore) {
+      query = query.where('bookings.starts_at', '<', filters.startsBefore);
+    }
+    return query;
+  }
+
+  private selectAdmin(filters: Partial<AdminBookingFilters> = {}) {
+    return this.adminQuery(filters).select([
+      'bookings.id',
+      'bookings.type',
+      'bookings.block_type',
+      'bookings.notes',
+      'bookings.starts_at',
+      'bookings.ends_at',
+      'bookings.status',
+      'bookings.created_at',
+      'bookings.cancelled_at',
+      'bookings.cancellation_reason',
+      'companies.id as company_id',
+      'companies.name as company_name',
+      'rooms.id as room_id',
+      'rooms.name as room_name',
+      'facilities.id as facility_id',
+      'facilities.name as facility_name',
+      'creator.id as creator_id',
+      'creator.name as creator_name',
+      'canceller.id as canceller_id',
+      'canceller.name as canceller_name',
+      'canceller.role as canceller_role',
+    ]);
+  }
+
+  private toAdminDetail(
+    row: Awaited<
+      ReturnType<ReturnType<KyselyBookingRepository['selectAdmin']>['executeTakeFirstOrThrow']>
+    >,
+  ): AdminBookingDetail {
+    return {
+      id: row.id,
+      type: row.type,
+      company:
+        row.company_id && row.company_name ? { id: row.company_id, name: row.company_name } : null,
+      room: { id: row.room_id, name: row.room_name },
+      facility: { id: row.facility_id, name: row.facility_name },
+      blockType: row.block_type,
+      notes: row.notes,
+      startsAt: row.starts_at,
+      endsAt: row.ends_at,
+      status: row.status,
+      createdBy: { id: row.creator_id, name: row.creator_name },
+      createdAt: row.created_at,
+      cancellation:
+        row.cancelled_at && row.canceller_id && row.canceller_name && row.canceller_role
+          ? {
+              cancelledAt: row.cancelled_at,
+              cancelledBy: {
+                id: row.canceller_id,
+                name: row.canceller_name,
+                role: row.canceller_role,
+              },
+              reason: row.cancellation_reason,
+            }
+          : null,
+    };
+  }
+
+  async findById(bookingId: string): Promise<AdminBookingDetail | undefined> {
+    const row = await this.selectAdmin().where('bookings.id', '=', bookingId).executeTakeFirst();
+    return row ? this.toAdminDetail(row) : undefined;
+  }
+
+  async listAll(
+    filters: AdminBookingFilters,
+  ): Promise<{ items: AdminBookingDetail[]; total: number }> {
+    const [rows, count] = await Promise.all([
+      this.selectAdmin(filters)
+        .orderBy('bookings.starts_at')
+        .orderBy('bookings.id')
+        .limit(filters.pageSize)
+        .offset((filters.page - 1) * filters.pageSize)
+        .execute(),
+      this.adminQuery(filters)
+        .select((eb) => eb.fn.countAll<string>().as('total'))
+        .executeTakeFirstOrThrow(),
+    ]);
+    return { items: rows.map((row) => this.toAdminDetail(row)), total: Number(count.total) };
+  }
+
+  async cancelAsAdmin(
+    bookingId: string,
+    adminUserId: string,
+    reason: string,
+    now: Date,
+  ): Promise<AdminBookingDetail | undefined> {
+    const updated = await this.db
+      .updateTable('bookings')
+      .set({
+        status: 'cancelled',
+        cancelled_at: now,
+        cancelled_by_user_id: adminUserId,
+        cancellation_reason: reason,
+      })
+      .where('id', '=', bookingId)
+      .where('status', '=', 'confirmed')
+      .returning('id')
+      .executeTakeFirst();
+    return updated ? this.findById(bookingId) : undefined;
   }
 }
