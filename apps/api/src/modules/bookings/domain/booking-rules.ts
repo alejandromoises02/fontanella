@@ -1,5 +1,5 @@
 import { BookingRuleError } from './booking-rule-error.js';
-import { toLocalParts } from './local-time.js';
+import { addLocalDays, toLocalParts } from './local-time.js';
 
 const SLOT_MS = 30 * 60 * 1000;
 const MIN_DURATION_MS = 30 * 60 * 1000;
@@ -15,12 +15,6 @@ export interface BookingSchedule {
 
 function isSlotAligned(instant: Date): boolean {
   return instant.getTime() % SLOT_MS === 0;
-}
-
-function addDays(localDate: string, days: number): string {
-  const date = new Date(`${localDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
 
 export function validateBookingSchedule(schedule: BookingSchedule, now: Date): void {
@@ -53,7 +47,7 @@ export function validateBookingSchedule(schedule: BookingSchedule, now: Date): v
     throw new BookingRuleError('BOOKING_IN_PAST', 'A booking cannot start in the past');
   }
 
-  if (start.date > addDays(toLocalParts(now).date, MAX_DAYS_AHEAD)) {
+  if (start.date > addLocalDays(toLocalParts(now).date, MAX_DAYS_AHEAD)) {
     throw new BookingRuleError(
       'BOOKING_TOO_FAR_AHEAD',
       'Bookings can be made up to 90 days in advance',

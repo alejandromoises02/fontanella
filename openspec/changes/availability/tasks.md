@@ -14,9 +14,9 @@ Commit propuesto: `feat(api): add facilities endpoint`
 
 Commit propuesto: `feat(api): add availability grid calculation`
 
-- [ ] 2.1 Escribir los tests unitarios de `localTimeToInstant` y de `buildAvailabilityGrid` (24 bloques de 08:00 a 19:30, reserva propia, de otra empresa, bloqueo, tiempo de preparación, bloques ya iniciados, administrador sin empresa) y de `validateAvailabilityDate` (fin de semana, día pasado, día 91), y registrar el RED
-- [ ] 2.2 Implementar `localTimeToInstant` y `addLocalDays` en `local-time.ts` (reutilizada por `booking-rules`), `buildAvailabilityGrid`, `validateAvailabilityDate` y el código `FACILITY_NOT_FOUND` (design, decisiones 3 a 5 y 7); verificar que los tests 2.1 y los de `booking-rules` pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests unitarios de `localTimeToInstant` y de `buildAvailabilityGrid` (24 bloques de 08:00 a 19:30, reserva propia, de otra empresa, bloqueo, tiempo de preparación, bloques ya iniciados, administrador sin empresa) y de `validateAvailabilityDate` (fin de semana, día pasado, día 91), y registrar el RED
+- [x] 2.2 Implementar `localTimeToInstant` y `addLocalDays` en `local-time.ts` (reutilizada por `booking-rules`), `buildAvailabilityGrid`, `validateAvailabilityDate` y el código `FACILITY_NOT_FOUND` (design, decisiones 3 a 5 y 7); verificar que los tests 2.1 y los de `booking-rules` pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoint de disponibilidad
 
@@ -32,6 +32,12 @@ Commit propuesto: `feat(api): add daily availability endpoint`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/http/facilities.test.ts` (2 tests), `test/http/access-control.test.ts` | `404`: no existía `GET /api/v1/facilities`, y el test de niveles no encontraba la ruta |
+| 2.1 | `test/bookings/domain/local-time.test.ts`, `test/rooms/availability-grid.test.ts`, `test/rooms/availability-date.test.ts` (16 tests) | `localTimeToInstant is not a function` y `Cannot find module` para `availability-grid.js` y `availability-date.js`: no existían |
+
+## Notas de implementación
+
+- `addDays`, privada en `booking-rules.ts`, se reemplazó por `addLocalDays` exportada desde `local-time.ts`. Los 21 tests de `booking-rules` siguen en verde sin cambios.
+- `SlotStatus` y `slotStatusSchema` se definieron en `packages/shared/src/availability.ts` en el grupo 2, porque la grilla pura ya los necesita; el schema de respuesta completo llega en el grupo 3.
 
 ## Workflow follow-up
 
