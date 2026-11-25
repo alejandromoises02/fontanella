@@ -14,9 +14,9 @@ Commit propuesto: `feat(api): reject bookings of inactive companies`
 
 Commit propuesto: `feat(api): add company repository`
 
-- [ ] 2.1 Escribir los tests de integración de `KyselyCompanyRepository`: `listActive` (excluye bajas, orden por nombre), `create` (crea la empresa y su usuario demo en una transacción, nombre en uso → `CompanyNameTakenError` sin crear usuario, nombre de una empresa dada de baja permitido), `deletionPreview` (solo confirmadas que no empezaron, ordenadas, inexistente o dada de baja → `CompanyNotFoundError`) y `delete` (cancela futuras con motivo y administrador, conserva pasadas y en curso, baja repetida → `CompanyNotFoundError`, reserva creada después de la vista previa incluida, varias reservas simultáneas con la baja → ninguna futura confirmada), y registrar el RED
-- [ ] 2.2 Implementar el módulo `modules/companies` con `KyselyCompanyRepository` y sus errores (design, decisiones 1 a 3); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de integración de `KyselyCompanyRepository`: `listActive` (excluye bajas, orden por nombre), `create` (crea la empresa y su usuario demo en una transacción, nombre en uso → `CompanyNameTakenError` sin crear usuario, nombre de una empresa dada de baja permitido), `deletionPreview` (solo confirmadas que no empezaron, ordenadas, inexistente o dada de baja → `CompanyNotFoundError`) y `delete` (cancela futuras con motivo y administrador, conserva pasadas y en curso, baja repetida → `CompanyNotFoundError`, reserva creada después de la vista previa incluida, varias reservas simultáneas con la baja → ninguna futura confirmada), y registrar el RED
+- [x] 2.2 Implementar el módulo `modules/companies` con `KyselyCompanyRepository` y sus errores (design, decisiones 1 a 3); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoints de empresas
 
@@ -32,11 +32,13 @@ Commit propuesto: `feat(api): add admin company endpoints`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/bookings/infrastructure/active-company-booking.test.ts`, `test/bookings/http/booking-errors-http.test.ts` | `promise resolved instead of rejecting`: una empresa dada de baja podía reservar y una reserva esperaba sin efecto a una baja sin confirmar; la baja no esperaba a una reserva sin confirmar (`expected false to be true`); `CompanyInactiveError is not a constructor`. El test de dos reservas de la misma empresa sin esperas pasaba desde el inicio: fija que `FOR SHARE` no serializa reservas entre sí |
+| 2.1 | `test/companies/kysely-company-repository.test.ts` (12 tests) | `Cannot find module` para `company-errors.js`: no existía el módulo `companies`. **Test corregido:** la reserva cancelada del fixture de la vista previa no tenía `cancelled_by_user_id` y violaba `bookings_cancellation_check` |
 
 ## Notas de implementación
 
 - La verificación de empresa activa se hizo con un único `INSERT ... SELECT ... FOR SHARE` y no con una transacción de dos sentencias como decía el design: el repositorio se usa sobre transacciones abiertas en los tests de concurrencia existentes y Kysely no admite transacciones anidadas. Se actualizó el design.
 - El caso de la baja confirmada después del hook de acceso no se puede provocar por HTTP sin controlar el orden de las transacciones; se probó en el repositorio con transacciones abiertas y por HTTP solo la traducción del error.
+- Los tests de concurrencia del grupo 1 y del repositorio de empresas se repitieron 10 veces seguidas sin fallos.
 
 ## Workflow follow-up
 
