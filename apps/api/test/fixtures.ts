@@ -1,5 +1,6 @@
 import type { Insertable, Kysely } from 'kysely';
 import type {
+  BookingsTable,
   CompaniesTable,
   Database,
   FacilitiesTable,
@@ -51,9 +52,29 @@ export function insertUser(
     .executeTakeFirstOrThrow();
 }
 
+export function insertBooking(
+  db: Kysely<Database>,
+  values: Pick<Insertable<BookingsTable>, 'room_id' | 'company_id' | 'created_by_user_id'> &
+    Partial<Insertable<BookingsTable>>,
+) {
+  return db
+    .insertInto('bookings')
+    .values({
+      type: 'booking',
+      starts_at: new Date('2026-12-01T10:00:00Z'),
+      ends_at: new Date('2026-12-01T11:00:00Z'),
+      ...values,
+    })
+    .returningAll()
+    .executeTakeFirstOrThrow();
+}
+
 export const PG_ERROR = {
   notNull: '23502',
   foreignKey: '23503',
   unique: '23505',
   check: '23514',
+  exclusion: '23P01',
+  generatedAlways: '428C9',
+  dataException: '22000',
 } as const;
