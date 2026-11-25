@@ -16,6 +16,7 @@ export const healthRoutes: FastifyPluginAsyncZod<{ db: Kysely<Database> }> = asy
   app.get(
     '/health',
     {
+      config: { access: 'public' },
       schema: {
         summary: 'Service and database status',
         response: { 200: healthyResponse, 503: unhealthyResponse },

@@ -22,13 +22,14 @@ function addTestRoutes(app: FastifyInstance) {
   app.post(
     '/test/echo',
     {
+      config: { access: 'public' },
       schema: {
         body: z.strictObject({ name: z.string(), seats: z.number().int().positive() }),
       },
     },
     async (request) => request.body,
   );
-  app.get('/test/fail', async () => {
+  app.get('/test/fail', { config: { access: 'public' } }, async () => {
     throw new Error('secret detail');
   });
 }

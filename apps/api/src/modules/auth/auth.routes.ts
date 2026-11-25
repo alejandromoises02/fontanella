@@ -12,7 +12,6 @@ import type { AuthMode } from '../../shared/config.js';
 import type { Database } from '../../shared/database/schema.js';
 import { AppError } from '../../shared/http/api-error.js';
 import type { RateLimitOptions } from '../../shared/http/security.js';
-import { authenticate } from '../../shared/http/authenticate.js';
 import { endSession, startSession } from '../../shared/http/session.js';
 import { findDemoUsers, findUserWithCompany } from './auth.queries.js';
 
@@ -46,19 +45,19 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
   app.get(
     '/auth/me',
     {
-      preHandler: authenticate,
+      config: { access: 'authenticated' },
       schema: {
         summary: 'Current session user',
         response: { 200: sessionUserSchema, 401: errorResponseSchema },
       },
     },
-    async (request) => resolveActiveUser(db, request.user.sub),
+    async (request) => request.sessionUser,
   );
 
   app.post(
     '/auth/logout',
     {
-      preHandler: authenticate,
+      config: { access: 'authenticated' },
       schema: {
         summary: 'End the current session',
         response: { 204: z.null(), 401: errorResponseSchema },
@@ -77,6 +76,7 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
   app.get(
     '/auth/demo-users',
     {
+      config: { access: 'public' },
       schema: {
         summary: 'Users available for the demo login',
         response: { 200: z.array(sessionUserSchema) },
@@ -88,7 +88,7 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
   app.post(
     '/auth/login',
     {
-      config: { rateLimit: loginRateLimit },
+      config: { access: 'public', rateLimit: loginRateLimit },
       schema: {
         summary: 'Start a demo session as the given user',
         body: loginRequestSchema,
