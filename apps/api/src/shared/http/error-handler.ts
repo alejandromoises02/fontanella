@@ -1,12 +1,16 @@
 import { ERROR_CODES, type ValidationIssue } from '@fontanella/shared';
 import { hasZodFastifySchemaValidationErrors } from '@fastify/type-provider-zod';
 import type { FastifyError, FastifyInstance } from 'fastify';
-import { sendError } from './api-error.js';
+import { AppError, sendError } from './api-error.js';
 
 const MALFORMED_BODY_CODES = new Set([
   'FST_ERR_CTP_INVALID_JSON_BODY',
   'FST_ERR_CTP_EMPTY_JSON_BODY',
 ]);
+
+function isSessionError(error: FastifyError): boolean {
+  return /^(FST_JWT_|FAST_JWT_)/.test(error.code ?? '');
+}
 
 type ValidationEntry = {
   keyword: string;
@@ -32,12 +36,20 @@ function toIssues(location: ValidationIssue['location'], entries: ValidationEntr
 }
 
 export function registerErrorHandling(app: FastifyInstance): void {
-  app.setErrorHandler((error: FastifyError, request, reply) => {
+  app.setErrorHandler((error: FastifyError | AppError, request, reply) => {
+    if (error instanceof AppError) {
+      return sendError(reply, error.statusCode, error.code, error.message);
+    }
+
     if (hasZodFastifySchemaValidationErrors(error)) {
       const location = (error.validationContext ?? 'body') as ValidationIssue['location'];
       return sendError(reply, 400, ERROR_CODES.VALIDATION_ERROR, 'Request validation failed', {
         issues: toIssues(location, error.validation),
       });
+    }
+
+    if (isSessionError(error)) {
+      return sendError(reply, 401, ERROR_CODES.UNAUTHENTICATED, 'Authentication required');
     }
 
     if (error.code && MALFORMED_BODY_CODES.has(error.code)) {

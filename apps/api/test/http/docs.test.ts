@@ -1,10 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildApp } from '../../src/app.js';
-import { createDatabase } from '../../src/shared/database/connection.js';
+import { buildTestApp } from './app.js';
 
 describe('api documentation', () => {
-  const db = createDatabase('postgres://user:pass@127.0.0.1:1/unused');
   let app: FastifyInstance | undefined;
 
   afterEach(async () => {
@@ -13,7 +11,7 @@ describe('api documentation', () => {
   });
 
   it('publishes an openapi document with the health route', async () => {
-    app = buildApp({ db });
+    app = buildTestApp();
 
     const response = await app.inject({ method: 'GET', url: '/api/docs/json' });
     const spec = response.json<{
@@ -29,7 +27,7 @@ describe('api documentation', () => {
   });
 
   it('serves the documentation page', async () => {
-    app = buildApp({ db });
+    app = buildTestApp();
 
     const response = await app.inject({ method: 'GET', url: '/api/docs' });
     const page =
@@ -42,7 +40,7 @@ describe('api documentation', () => {
   });
 
   it('allows inline styles only on the documentation page', async () => {
-    app = buildApp({ db });
+    app = buildTestApp();
 
     const docs = await app.inject({ method: 'GET', url: '/api/docs' });
     const api = await app.inject({ method: 'GET', url: '/api/v1/unknown' });

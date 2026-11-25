@@ -2,8 +2,8 @@ import { Writable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { buildApp, type AppOptions } from '../../src/app.js';
-import { createDatabase } from '../../src/shared/database/connection.js';
+import type { AppOptions } from '../../src/app.js';
+import { buildTestApp } from './app.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -34,11 +34,10 @@ function addTestRoutes(app: FastifyInstance) {
 }
 
 describe('api errors', () => {
-  const db = createDatabase('postgres://user:pass@127.0.0.1:1/unused');
   let app: FastifyInstance | undefined;
 
-  async function start(options: Omit<AppOptions, 'db'> = {}) {
-    app = buildApp({ db, ...options });
+  async function start(options: Partial<AppOptions> = {}) {
+    app = buildTestApp(options);
     addTestRoutes(app);
     await app.ready();
     return app;

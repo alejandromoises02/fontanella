@@ -6,7 +6,9 @@ import {
 } from '@fastify/type-provider-zod';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Kysely } from 'kysely';
+import { authRoutes, DEFAULT_LOGIN_RATE_LIMIT } from './modules/auth/auth.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import type { AuthMode } from './shared/config.js';
 import type { Database } from './shared/database/schema.js';
 import { registerDocs } from './shared/http/docs.js';
 import { registerErrorHandling } from './shared/http/error-handler.js';
@@ -15,10 +17,18 @@ import {
   registerSecurity,
   type RateLimitOptions,
 } from './shared/http/security.js';
+import { registerSession } from './shared/http/session.js';
 
 export const BODY_LIMIT_BYTES = 100 * 1024;
 
+export interface AuthOptions {
+  jwtSecret: string;
+  mode: AuthMode;
+  loginRateLimit?: RateLimitOptions;
+}
+
 export interface AppOptions {
+  auth: AuthOptions;
   db: Kysely<Database>;
   logger?: FastifyServerOptions['logger'];
   rateLimit?: RateLimitOptions;
@@ -42,8 +52,15 @@ export function buildApp(options: AppOptions) {
   registerErrorHandling(app);
 
   registerSecurity(app, options.rateLimit ?? DEFAULT_RATE_LIMIT);
+  registerSession(app, options.auth.jwtSecret);
   registerDocs(app);
   app.register(healthRoutes, { prefix: '/api/v1', db: options.db });
+  app.register(authRoutes, {
+    prefix: '/api/v1',
+    db: options.db,
+    mode: options.auth.mode,
+    loginRateLimit: options.auth.loginRateLimit ?? DEFAULT_LOGIN_RATE_LIMIT,
+  });
 
   return app;
 }

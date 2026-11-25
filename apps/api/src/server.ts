@@ -7,7 +7,12 @@ const config = readConfig();
 const db = createDatabase(config.databaseUrl, {
   onPoolError: (error) => app.log.warn({ err: error }, 'Idle database connection error'),
 });
-const app = buildApp({ db, logger: createLoggerOptions(config.logLevel) });
+const app = buildApp({
+  db,
+  auth: config.auth,
+  rateLimit: config.rateLimit,
+  logger: createLoggerOptions(config.logLevel),
+});
 
 async function shutdown(signal: NodeJS.Signals): Promise<void> {
   app.log.info({ signal }, 'Shutting down');
