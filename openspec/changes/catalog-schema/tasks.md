@@ -27,10 +27,10 @@ Commit propuesto: `feat(api): add catalog schema migration`
 
 Commit propuesto: `feat(api): add idempotent demo seed`
 
-- [ ] 3.1 Escribir los tests de integración de la spec `demo-seed` (instalaciones y salas, empresas y usuarios, seed repetible con ids estables) y registrar el RED
-- [ ] 3.2 Implementar `demo-seed.ts` y los scripts `db:seed` (raíz y `apps/api`) con UUID fijos, `ON CONFLICT DO NOTHING` y transacción (design, decisión 6); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.3 Verificar `pnpm db:seed` dos veces contra la base local sin errores ni duplicados
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests de integración de la spec `demo-seed` (instalaciones y salas, empresas y usuarios, seed repetible con ids estables) y registrar el RED
+- [x] 3.2 Implementar `demo-seed.ts` y los scripts `db:seed` (raíz y `apps/api`) con UUID fijos, `ON CONFLICT DO NOTHING` y transacción (design, decisión 6); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.3 Verificar `pnpm db:seed` dos veces contra la base local sin errores ni duplicados
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -42,6 +42,7 @@ Commit propuesto: `feat(api): add idempotent demo seed`
 | 2.2 | `test/catalog/facilities-and-rooms.test.ts` | `relation "facilities"` / `"rooms" does not exist`: se esperaban los códigos `23502`, `23503`, `23505` y `23514` con el nombre de cada constraint |
 | 2.3 | `test/catalog/companies.test.ts` | `relation "companies" does not exist` |
 | 2.4 | `test/catalog/users.test.ts` | `relation "users" does not exist`: se esperaban `users_role_check`, `users_role_company_check`, `users_company_id_fkey` y `users_email_key` |
+| 3.1 | `test/demo-seed.test.ts` | `Cannot find module '../src/seed/demo-seed.js'`: no existía `seedDemoData` |
 
 ## Workflow follow-up
 
