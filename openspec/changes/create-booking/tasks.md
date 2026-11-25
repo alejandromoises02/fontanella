@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add create booking use case`
 
-- [ ] 1.1 Escribir los tests unitarios de `createBooking` con un repositorio en memoria (aplica las reglas con el reloj inyectado, no crea la reserva si una regla falla, guarda empresa y creador recibidos, propaga los errores de dominio del repositorio) en `test/bookings/application/create-booking.test.ts`, y registrar el RED
-- [ ] 1.2 Implementar `Booking`, `RoomNotAvailableError`, `RoomNotFoundError`, el puerto `BookingRepository` y `createBooking` (design, decisiones 1 y 2); verificar que los tests 1.1 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `createBooking` con un repositorio en memoria (aplica las reglas con el reloj inyectado, no crea la reserva si una regla falla, guarda empresa y creador recibidos, propaga los errores de dominio del repositorio) en `test/bookings/application/create-booking.test.ts`, y registrar el RED
+- [x] 1.2 Implementar `Booking`, `RoomNotAvailableError`, `RoomNotFoundError`, el puerto `BookingRepository` y `createBooking` (design, decisiones 1 y 2); verificar que los tests 1.1 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Repositorio Kysely
 
@@ -31,6 +31,7 @@ Commit propuesto: `feat(api): add create booking endpoint`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/application/create-booking.test.ts` (4 tests) | `Cannot find module '../../../src/modules/bookings/application/create-booking.js'`: no existía el caso de uso |
 
 ## Workflow follow-up
 
