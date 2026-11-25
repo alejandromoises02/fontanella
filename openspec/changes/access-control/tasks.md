@@ -1,0 +1,30 @@
+# Tasks
+
+Cada grupo es un commit. Por cada escenario se registra el RED observado (test y motivo del fallo) antes de implementar.
+
+## 1. Acceso declarado y sesión obligatoria por defecto
+
+Commit propuesto: `feat(api): deny access by default with per-route access levels`
+
+- [ ] 1.1 Escribir los tests de "Nivel de acceso declarado" (todas las rutas declaradas, ruta sin nivel, niveles de las rutas existentes), "Sesión obligatoria por defecto" (ruta protegida sin sesión, sesión antes que validación, ruta pública) y "Usuario y empresa activos en cada request" (empresa dada de baja, usuario inexistente con token válido) en `test/http/access-control.test.ts`, y registrar el RED
+- [ ] 1.2 Implementar `config.access` tipado, el hook `onRoute` con la excepción de `/api/docs`, el hook `onRequest` con `resolveSessionUser` inyectado y `request.sessionUser` (design, decisiones 1 a 5); migrar `health` y `auth` y eliminar `authenticate.ts` (decisión 6); verificar que los tests 1.1 y los de `session` y `demo-login` existentes pasan (GREEN)
+- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 2. Rutas de administración
+
+Commit propuesto: `feat(api): restrict admin routes to the admin role`
+
+- [ ] 2.1 Escribir los tests de "Rutas de administración" (cliente, administrador, sin sesión) con una ruta de test `admin`, y registrar el RED
+- [ ] 2.2 Implementar el código `FORBIDDEN` en `packages/shared` y la verificación de rol en el hook (design, decisión 3, paso 4); verificar que los tests 2.1 pasan (GREEN)
+- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde, y con `pnpm dev:api` que `/auth/me` responde `200` con sesión y `401` sin ella, y que `/api/docs` sigue cargando sin sesión
+
+## Registro de RED observado
+
+| Tarea | Test | Motivo del fallo |
+|---|---|---|
+
+## Workflow follow-up
+
+- Actualizar en `docs/decisions.md` D17 (nivel de acceso por ruta con `config.access`, la app no inicia si falta; rol y empresa leídos de la base en cada request).
+- Actualizar `docs/ai-usage.md` con lo delegado y corregido en este change.
+- Archivar el change con `/opsx:archive` tras la revisión del desarrollador.
