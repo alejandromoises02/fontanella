@@ -26,13 +26,13 @@ Commit propuesto: `feat(web): add demo login and protected routes`
 - [x] 3.2 Implementar el `queryClient` con los `onError` globales y la política de reintentos, `useSession`, `useLogin`, `RequireSession`, `RequireRole`, `homePathFor`, `LoginPage`, el router con las páginas provisionales y `NotFoundPage` (design, decisiones 4 y 5); verificar que los tests 3.1 pasan (GREEN)
 - [x] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
-## 4. Navegación por rol y cierre de sesión
+## 4. Cierre de sesión
 
-Commit propuesto: `feat(web): add role layouts and logout`
+Commit propuesto: `feat(web): add logout action`
 
-- [ ] 4.1 Escribir los tests de la navegación del cliente y del administrador (nombre, empresa, secciones y sección marcada) y del cierre de sesión (`204` y error de red, ruta protegida posterior redirige al login), y registrar el RED
-- [ ] 4.2 Implementar `ClientLayout` y `AdminLayout` con `AppShell` sin estilos propios, la navegación y `useLogout` (design, decisiones 4 y 5); verificar que los tests 4.1 y los del grupo 3 pasan (GREEN)
-- [ ] 4.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: login como cliente, recarga sin perder la sesión, `/admin` redirige a `/`, logout; login como administrador y navegación por sus tres secciones
+- [ ] 4.1 Escribir los tests de `useLogout` con `renderApp` y MSW (escenarios de "Cierre de sesión" de `web-session`: `204` lleva al login y una ruta protegida posterior redirige al login; error de red también lleva al login; la sesión queda en `null` y la caché sin otras consultas), y registrar el RED
+- [ ] 4.2 Implementar `useLogout` reutilizando `endSession`, sin componentes de interfaz (design, decisión 4); verificar que los tests 4.1 y los del grupo 3 pasan (GREEN)
+- [ ] 4.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: login como cliente, recarga sin perder la sesión, `/admin` redirige a `/`; login como administrador y acceso a `/admin/companies` y `/admin/metrics`
 - [ ] 4.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
@@ -51,5 +51,6 @@ Commit propuesto: `feat(web): add role layouts and logout`
 
 ## Workflow follow-up
 
+- Incluir la estructura por rol, la navegación y el botón "Cerrar sesión" (que usa `useLogout`) en el primer change de interfaz después del diseño.
 - Revisar ejemplos y plantillas de diseño con el desarrollador para decidir la dirección visual antes del change 16.
 - Archivar el change después de la revisión del desarrollador.

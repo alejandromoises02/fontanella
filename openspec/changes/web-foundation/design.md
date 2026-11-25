@@ -16,7 +16,8 @@
 
 **Non-Goals:**
 
-- Tema, colores, tipografía, estilos propios o composición visual: se usa el tema por defecto de Mantine y su `AppShell` sin personalizar. La dirección visual se decide después de revisar ejemplos con el desarrollador.
+- Tema, colores, tipografía, estilos propios o composición visual: se usa el tema por defecto de Mantine. La dirección visual se decide después de revisar ejemplos con el desarrollador.
+- Layouts y navegación por rol, incluido el botón "Cerrar sesión": se construyen en el primer change de interfaz posterior a esa decisión.
 - Build de producción servido por Nginx (change 20).
 
 ## Decisions
@@ -50,7 +51,7 @@ Los textos que D11 no define (por ejemplo `UNAUTHENTICATED`: "Su sesión venció
 La sesión es la consulta `['session']` sobre `GET /auth/me`. Un `401` en esa consulta no es un error: devuelve `null` (sin sesión). No se guarda la sesión en un store propio ni en `localStorage`; la fuente de verdad es la cookie y la API.
 
 - Login: mutación sobre `POST /auth/login` que escribe el usuario devuelto en `['session']` y navega a la página de inicio del rol.
-- Logout: mutación sobre `POST /auth/logout` que, con éxito o error, ejecuta `queryClient.clear()` y navega al login.
+- Logout: `useLogout`, una mutación sobre `POST /auth/logout` que, con éxito o error, ejecuta `endSession` (elimina las consultas distintas de `['session']` y deja la sesión en `null`). La guarda redirige al login. El botón que la usa llega con la navegación.
 - `401` en cualquier otra solicitud: `QueryCache` y `MutationCache` tienen un `onError` global que, ante `ApiError` con status `401`, limpia la caché, deja `['session']` en `null` y guarda el código para que el login muestre su mensaje.
 - Reintentos: no se reintentan los `4xx`; los demás errores se reintentan una vez.
 
@@ -61,19 +62,20 @@ La sesión es la consulta `['session']` sobre `GET /auth/me`. Un `401` en esa co
 `createBrowserRouter` con este árbol:
 
 ```
-/login                 LoginPage            (solo sin sesión)
+<RedirectIfSession>
+  /login               LoginPage
 <RequireSession>
-  <RequireRole client> ClientLayout
-    /                  BookPage (provisional)
-    /my-bookings       MyBookingsPage (provisional)
-  <RequireRole admin>  AdminLayout
-    /admin             AdminBookingsPage (provisional)
-    /admin/companies   CompaniesPage (provisional)
-    /admin/metrics     MetricsPage (provisional)
+  <RequireRole client>
+    /                  PlaceholderPage "Reservar"
+    /my-bookings       PlaceholderPage "Mis reservas"
+  <RequireRole admin>
+    /admin             PlaceholderPage "Reservas"
+    /admin/companies   PlaceholderPage "Empresas"
+    /admin/metrics     PlaceholderPage "Métricas"
 *                      NotFoundPage
 ```
 
-`RequireSession` muestra un `Loader` mientras `['session']` está pendiente y redirige a `/login` si es `null`. `RequireRole` redirige a la página de inicio del rol del usuario (`homePathFor(role)`). Las páginas provisionales muestran solo el título de la sección; los changes 16 a 19 las reemplazan.
+`RedirectIfSession` lleva a la página de inicio del rol si ya hay sesión. `RequireSession` muestra un `Loader` mientras `['session']` está pendiente y redirige a `/login` si es `null`. `RequireRole` redirige a la página de inicio del rol del usuario (`homePathFor(role)`). Los layouts por rol se insertarán como elemento de cada `RequireRole` cuando exista el diseño, sin cambiar el árbol. Las páginas provisionales muestran solo el título de la sección; los changes 16 a 19 las reemplazan.
 
 ### 6. Organización de `apps/web/src`
 
@@ -84,7 +86,6 @@ api/       apiRequest, ApiError, NetworkError, queryClient
 errors/    errorMessages, getErrorMessage, notifyError
 session/   useSession, useLogin, useLogout, RequireSession, RequireRole, homePathFor
 login/     LoginPage
-layout/    ClientLayout, AdminLayout, navegación
 pages/     páginas provisionales y NotFoundPage
 app/       router y providers
 ```
@@ -106,4 +107,3 @@ Los tests de componentes usan Vitest con jsdom, React Testing Library y MSW para
 - [Logout con error de red deja la cookie viva en el navegador] → La sesión local se descarta igual; al recargar, `/auth/me` la restauraría. Es aceptable para un login de demostración y el token vence a las 8 horas.
 - [El `401` del login con `userId` inexistente usa el mismo mensaje que la sesión vencida] → El selector solo ofrece usuarios existentes; el caso solo ocurre si un usuario se borró entre la carga y el clic.
 - [Versiones nuevas de Mantine, React Router o Vite con cambios de API] → Consultar la documentación actual (Context7) antes de usarlas, en especial para la configuración de providers y del router.
-- [El diseño visual definitivo puede obligar a reestructurar los layouts] → Los layouts solo componen `AppShell` y la navegación; no hay estilos propios que migrar.

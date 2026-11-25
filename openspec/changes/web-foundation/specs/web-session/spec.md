@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permite entrar a la interfaz con un usuario de demostración, mantiene la sesión del usuario mientras usa la aplicación y le muestra solo las secciones de su rol.
+Permite entrar a la interfaz con un usuario de demostración, mantiene la sesión del usuario mientras usa la aplicación y le permite acceder solo a las rutas de su rol.
 
 ## ADDED Requirements
 
@@ -100,32 +100,17 @@ Si cualquier solicitud a la API responde `401` con una sesión activa en la inte
 - **WHEN** un cliente con sesión hace una solicitud y la API responde `401` con código `COMPANY_INACTIVE`
 - **THEN** la interfaz muestra el login con el mensaje traducido de ese código
 
-### Requirement: Navegación por rol
-
-Las páginas protegidas SHALL mostrar el nombre del usuario, el de su empresa cuando la tiene y una navegación con las secciones de su rol. El cliente SHALL ver "Reservar" (`/`) y "Mis reservas" (`/my-bookings`). El administrador SHALL ver "Reservas" (`/admin`), "Empresas" (`/admin/companies`) y "Métricas" (`/admin/metrics`). La sección actual SHALL quedar marcada.
-
-#### Scenario: Navegación del cliente
-
-- **WHEN** un cliente está en `/my-bookings`
-- **THEN** ve su nombre, el de su empresa y las secciones "Reservar" y "Mis reservas", con "Mis reservas" marcada
-- **AND** no ve las secciones del administrador
-
-#### Scenario: Navegación del administrador
-
-- **WHEN** el administrador está en `/admin/metrics`
-- **THEN** ve las secciones "Reservas", "Empresas" y "Métricas", con "Métricas" marcada
-
 ### Requirement: Cierre de sesión
 
-La navegación SHALL ofrecer "Cerrar sesión", que SHALL enviar `POST /api/v1/auth/logout`, descartar la sesión local y los datos en caché de la API, y mostrar el login. Si la solicitud falla, la sesión local SHALL descartarse igual.
+El cierre de sesión SHALL enviar `POST /api/v1/auth/logout`, descartar la sesión local y los datos en caché de la API, y llevar al login. Si la solicitud falla, la sesión local SHALL descartarse igual.
 
 #### Scenario: Logout
 
-- **WHEN** un usuario con sesión elige "Cerrar sesión" y la API responde `204`
+- **WHEN** un usuario con sesión cierra la sesión y la API responde `204`
 - **THEN** la interfaz muestra el login
 - **AND** volver a una ruta protegida redirige al login
 
 #### Scenario: Logout con error de red
 
-- **WHEN** un usuario elige "Cerrar sesión" y la solicitud falla
+- **WHEN** un usuario con sesión cierra la sesión y la solicitud falla
 - **THEN** la interfaz igualmente muestra el login
