@@ -18,9 +18,9 @@ Commit propuesto: `feat(api): add bookings table with integrity checks and buffe
 
 Commit propuesto: `feat(api): prevent overlapping bookings with an exclusion constraint`
 
-- [ ] 2.1 Escribir los tests del requisito "Sin solapamientos en una sala" (superposición, reserva sobre bloqueo, consecutivas, dentro y después del tiempo de preparación, otra sala, cancelada) en `test/bookings/overlap.test.ts`, esperando `23P01` y `bookings_no_overlap`, y registrar el RED
-- [ ] 2.2 Crear `migrations/0003_bookings_no_overlap.sql` con `btree_gist` y el exclusion constraint (design, decisión 3); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` en verde y `pnpm db:migrate` contra la base local
+- [x] 2.1 Escribir los tests del requisito "Sin solapamientos en una sala" (superposición, reserva sobre bloqueo, consecutivas, dentro y después del tiempo de preparación, otra sala, cancelada) en `test/bookings/overlap.test.ts`, esperando `23P01` y `bookings_no_overlap`, y registrar el RED
+- [x] 2.2 Crear `migrations/0003_bookings_no_overlap.sql` con `btree_gist` y el exclusion constraint (design, decisión 3); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` en verde y `pnpm db:migrate` contra la base local
 
 ## Registro de RED observado
 
@@ -29,6 +29,7 @@ Commit propuesto: `feat(api): prevent overlapping bookings with an exclusion con
 | 1.2–1.5 | `test/bookings/bookings.test.ts` (26 tests) | `relation "bookings" does not exist`: no existía la migración `0002` |
 | 1.6 | `rejects an end before the start` | Se esperaba `bookings_period_check` y se obtuvo `22000`: la columna generada `tstzrange(inicio, fin)` falla antes de evaluar los checks cuando el fin es anterior al inicio. **Se corrigió el test**, que esperaba un error imposible; el check sigue cubriendo fin igual al inicio (rango vacío) |
 | 1.6 | `rejects an unknown status` | Se esperaba `bookings_status_check` y se obtuvo `bookings_cancellation_check`: la primera versión del check también rechazaba estados desconocidos. **Se corrigió el código** |
+| 2.1 | `test/bookings/overlap.test.ts` (3 de 7 tests) | Las inserciones superpuestas se aceptaban: no existía `bookings_no_overlap`. Los 4 tests de aceptación (consecutivas, después del buffer, otra sala, cancelada) pasaban desde el inicio y protegen contra un constraint demasiado amplio |
 
 ## Workflow follow-up
 
