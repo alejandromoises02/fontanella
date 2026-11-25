@@ -29,3 +29,21 @@ export function toLocalParts(instant: Date): LocalParts {
     minutesOfDay: Number(parts.hour) * 60 + Number(parts.minute),
   };
 }
+
+export function addLocalDays(localDate: string, days: number): string {
+  const date = new Date(`${localDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function localPartsAsUtc(localDate: string, minutesOfDay: number): number {
+  const [year = 0, month = 1, day = 1] = localDate.split('-').map(Number);
+  return Date.UTC(year, month - 1, day, 0, minutesOfDay);
+}
+
+export function localTimeToInstant(localDate: string, minutesOfDay: number): Date {
+  const guess = localPartsAsUtc(localDate, minutesOfDay);
+  const seen = toLocalParts(new Date(guess));
+  const offset = localPartsAsUtc(seen.date, seen.minutesOfDay) - guess;
+  return new Date(guess - offset);
+}

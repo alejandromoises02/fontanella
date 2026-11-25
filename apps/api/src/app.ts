@@ -18,6 +18,7 @@ import {
 } from './modules/bookings/http/booking.routes.js';
 import { KyselyBookingRepository } from './modules/bookings/infrastructure/kysely-booking-repository.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { roomsRoutes } from './modules/rooms/rooms.routes.js';
 import type { AuthMode } from './shared/config.js';
 import type { Database } from './shared/database/schema.js';
 import { registerAccessControl } from './shared/http/access-control.js';
@@ -77,11 +78,13 @@ export function buildApp(options: AppOptions) {
     mode: options.auth.mode,
     loginRateLimit: options.auth.loginRateLimit ?? DEFAULT_LOGIN_RATE_LIMIT,
   });
+  const clock = options.clock ?? (() => new Date());
+  app.register(roomsRoutes, { prefix: '/api/v1', db: options.db, clock });
   app.register(bookingRoutes, {
     prefix: '/api/v1',
     createBooking: createBooking({
       repository: new KyselyBookingRepository(options.db),
-      clock: options.clock ?? (() => new Date()),
+      clock,
     }),
     createRateLimit: options.bookingRateLimit ?? DEFAULT_BOOKING_RATE_LIMIT,
   });
