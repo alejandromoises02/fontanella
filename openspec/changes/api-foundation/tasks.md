@@ -6,10 +6,10 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add fastify app with unified error responses`
 
-- [ ] 1.1 Crear `packages/shared` (`package.json` ESM con `exports` a `src/index.ts`, `tsconfig.json`, script `typecheck`) e instalar `zod`; instalar en `apps/api` `fastify`, `@fastify/type-provider-zod`, `zod` y `@fontanella/shared` como dependencia de workspace, en versiones verificadas en npm (design, decisiones 2 y 3); verificar con `pnpm install` y `pnpm typecheck`
-- [ ] 1.2 Escribir los tests de `api-errors` con `app.inject()` y rutas de test (formato único, identificador de request, validación, campo desconocido, JSON mal formado, ruta inexistente, body de más de 100 KB, error interno con log) en `test/http/errors.test.ts` y registrar el RED
-- [ ] 1.3 Implementar `ERROR_CODES` y `errorResponseSchema` en `packages/shared`, y `buildApp`, `genReqId`, `bodyLimit`, el manejador de errores y el de rutas inexistentes en `apps/api` (design, decisiones 4 a 7 y 12); verificar que los tests 1.2 pasan (GREEN)
-- [ ] 1.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Crear `packages/shared` (`package.json` ESM con `exports` a `src/index.ts`, `tsconfig.json`, script `typecheck`) e instalar `zod`; instalar en `apps/api` `fastify`, `@fastify/type-provider-zod`, `zod` y `@fontanella/shared` como dependencia de workspace, en versiones verificadas en npm (design, decisiones 2 y 3); verificar con `pnpm install` y `pnpm typecheck`
+- [x] 1.2 Escribir los tests de `api-errors` con `app.inject()` y rutas de test (formato único, identificador de request, validación, campo desconocido, JSON mal formado, ruta inexistente, body de más de 100 KB, error interno con log) en `test/http/errors.test.ts` y registrar el RED
+- [x] 1.3 Implementar `ERROR_CODES` y `errorResponseSchema` en `packages/shared`, y `buildApp`, `genReqId`, `bodyLimit`, el manejador de errores y el de rutas inexistentes en `apps/api` (design, decisiones 4 a 7 y 12); verificar que los tests 1.2 pasan (GREEN)
+- [x] 1.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Health, configuración y servidor
 
@@ -34,6 +34,7 @@ Commit propuesto: `feat(api): add security headers, rate limiting and openapi do
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.2 | `test/http/errors.test.ts` (9 tests) | `Cannot find module '../../src/app.js'`: no existía `buildApp` |
 
 ## Workflow follow-up
 
