@@ -22,10 +22,10 @@ Commit propuesto: `feat(api): persist room blocks`
 
 Commit propuesto: `feat(api): add admin room block endpoint`
 
-- [ ] 3.1 Escribir los tests HTTP de `room-blocks` (bloqueo por mantenimiento visible en `/admin/bookings?type=block`, nota en blanco, datos inválidos, sala inexistente, cliente `403`, día completo, fuera del horario, no alineado, en el pasado, bloqueo sobre reserva, reserva sobre bloqueo con la grilla en `blocked` sin motivo, bloqueo cancelado libera el horario) y la expectativa de la ruta como `admin` en el test de niveles, y registrar el RED
-- [ ] 3.2 Implementar `BLOCK_TYPES` y `adminCreateBlockRequestSchema` en `packages/shared`, el enum en `adminBookingSchema.blockType` y la ruta `POST /admin/blocks` con su registro en `app.ts` (design, decisión 4); verificar que los tests 3.1 y los de `admin-bookings` pasan (GREEN)
-- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: el administrador bloquea una sala, un cliente recibe `409` al reservar ese horario y ve `blocked` en la grilla, el administrador cancela el bloqueo y el cliente reserva; eliminar los registros de prueba al terminar
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests HTTP de `room-blocks` (bloqueo por mantenimiento visible en `/admin/bookings?type=block`, nota en blanco, datos inválidos, sala inexistente, cliente `403`, día completo, fuera del horario, no alineado, en el pasado, bloqueo sobre reserva, reserva sobre bloqueo con la grilla en `blocked` sin motivo, bloqueo cancelado libera el horario) y la expectativa de la ruta como `admin` en el test de niveles, y registrar el RED
+- [x] 3.2 Implementar `BLOCK_TYPES` y `adminCreateBlockRequestSchema` en `packages/shared`, el enum en `adminBookingSchema.blockType` y la ruta `POST /admin/blocks` con su registro en `app.ts` (design, decisión 4); verificar que los tests 3.1 y los de `admin-bookings` pasan (GREEN)
+- [x] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: el administrador bloquea una sala, un cliente recibe `409` al reservar ese horario y ve `blocked` en la grilla, el administrador cancela el bloqueo y el cliente reserva; eliminar los registros de prueba al terminar
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -33,10 +33,17 @@ Commit propuesto: `feat(api): add admin room block endpoint`
 |---|---|---|
 | 1.1 | `test/bookings/domain/booking-rules.test.ts` (custom maximum duration), `test/bookings/application/create-room-block.test.ts` | `expected 'INVALID_DURATION' to be undefined` para 08:00 a 20:00 y el mensaje seguía diciendo 8 horas; `Cannot find module` para `create-room-block.js`. Los tests de "más de 12 horas" y "mantiene las demás reglas" pasaban desde el inicio porque fijan comportamiento ya compartido con las reservas |
 | 2.1 | `test/bookings/infrastructure/room-block-repository.test.ts` (7 tests) | `repository.createBlock is not a function`: el adaptador no implementaba `RoomBlockRepository` |
+| 3.1 | `test/http/room-blocks.test.ts` (15 tests), `test/http/access-control.test.ts` | `404`: no existía `POST /admin/blocks`; el test de niveles no encontraba la ruta. **Falso positivo:** "bloqueo cancelado libera el horario" pasaba porque el bloqueo no se creaba; se le agregaron asserts de `201` al crear y `200` al cancelar. **Test corregido:** la expectativa de la grilla incluía `endsAt`, que los bloques de disponibilidad no exponen |
 
 ## Notas de implementación
 
 - `createBlock` se declaró en un puerto propio, `RoomBlockRepository`, y no en `AdminBookingRepository` como decía el design: agregarlo a ese puerto dejaba `KyselyBookingRepository` sin compilar hasta el grupo 2 y el commit del grupo 1 no pasaba `typecheck`. El adaptador implementa ambos puertos en el grupo 2.
+- `BLOCK_TYPES` se agregó en `packages/shared` sin quitarlo de `apps/api/src/shared/database/schema.ts`, igual que `BOOKING_TYPES`, que ya existe en ambos: el esquema de la base no depende del paquete compartido.
+- `AdminBookingDetail.blockType` pasó de `string` a `BlockType` para que coincida con el enum de la respuesta.
+
+## Verificación manual (tarea 3.3)
+
+Con `pnpm dev:api` y la base local, sala Focus el 2/12: la grilla de Ana estaba libre; el administrador creó un bloqueo `repair` de 10:00 a 12:00 (`201`, `company` `null`, creador Admin); Ana recibió `409 ROOM_NOT_AVAILABLE` al reservar 11:00 a 11:30 y vio esos cuatro bloques como `blocked`, sin el tipo ni la nota; Ana en `POST /admin/blocks` recibió `403`; el administrador canceló el bloqueo (`200`) y Ana reservó 11:00 a 11:30 (`201`). Sin errores en el log. El bloqueo y la reserva de prueba se eliminaron.
 
 ## Workflow follow-up
 

@@ -42,7 +42,7 @@ export interface AdminBookingDetail {
   company: { id: string; name: string } | null;
   room: { id: string; name: string };
   facility: { id: string; name: string };
-  blockType: string | null;
+  blockType: BlockType | null;
   notes: string | null;
   startsAt: Date;
   endsAt: Date;
