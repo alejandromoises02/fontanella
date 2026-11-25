@@ -8,6 +8,10 @@ const MALFORMED_BODY_CODES = new Set([
   'FST_ERR_CTP_EMPTY_JSON_BODY',
 ]);
 
+function isSessionError(error: FastifyError): boolean {
+  return /^(FST_JWT_|FAST_JWT_)/.test(error.code ?? '');
+}
+
 type ValidationEntry = {
   keyword: string;
   instancePath: string;
@@ -42,6 +46,10 @@ export function registerErrorHandling(app: FastifyInstance): void {
       return sendError(reply, 400, ERROR_CODES.VALIDATION_ERROR, 'Request validation failed', {
         issues: toIssues(location, error.validation),
       });
+    }
+
+    if (isSessionError(error)) {
+      return sendError(reply, 401, ERROR_CODES.UNAUTHENTICATED, 'Authentication required');
     }
 
     if (error.code && MALFORMED_BODY_CODES.has(error.code)) {

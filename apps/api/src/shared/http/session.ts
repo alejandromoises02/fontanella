@@ -40,3 +40,12 @@ export async function startSession(reply: FastifyReply, claims: SessionClaims): 
     maxAge: SESSION_TTL_SECONDS,
   });
 }
+
+export function endSession(reply: FastifyReply): void {
+  reply.clearCookie(SESSION_COOKIE, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict',
+    path: '/',
+  });
+}

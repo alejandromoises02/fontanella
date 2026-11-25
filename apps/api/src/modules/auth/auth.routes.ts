@@ -12,7 +12,8 @@ import type { AuthMode } from '../../shared/config.js';
 import type { Database } from '../../shared/database/schema.js';
 import { AppError } from '../../shared/http/api-error.js';
 import type { RateLimitOptions } from '../../shared/http/security.js';
-import { startSession } from '../../shared/http/session.js';
+import { authenticate } from '../../shared/http/authenticate.js';
+import { endSession, startSession } from '../../shared/http/session.js';
 import { findDemoUsers, findUserWithCompany } from './auth.queries.js';
 
 export const DEFAULT_LOGIN_RATE_LIMIT: RateLimitOptions = { max: 10, timeWindow: 60_000 };
@@ -42,6 +43,33 @@ export const authRoutes: FastifyPluginAsyncZod<AuthRoutesOptions> = async (
   app,
   { db, mode, loginRateLimit },
 ) => {
+  app.get(
+    '/auth/me',
+    {
+      preHandler: authenticate,
+      schema: {
+        summary: 'Current session user',
+        response: { 200: sessionUserSchema, 401: errorResponseSchema },
+      },
+    },
+    async (request) => resolveActiveUser(db, request.user.sub),
+  );
+
+  app.post(
+    '/auth/logout',
+    {
+      preHandler: authenticate,
+      schema: {
+        summary: 'End the current session',
+        response: { 204: z.null(), 401: errorResponseSchema },
+      },
+    },
+    async (_request, reply) => {
+      endSession(reply);
+      return reply.status(204).send(null);
+    },
+  );
+
   if (mode !== 'demo') {
     return;
   }
