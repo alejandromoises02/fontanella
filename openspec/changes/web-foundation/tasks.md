@@ -22,9 +22,9 @@ Commit propuesto: `feat(web): add api client and error messages`
 
 Commit propuesto: `feat(web): add demo login and protected routes`
 
-- [ ] 3.1 Escribir los tests con `renderApp` y MSW de los requisitos de `web-session` sobre el selector, el login, la sesión restaurada, las rutas protegidas, las rutas por rol, la página de no encontrado y la sesión vencida durante el uso (`UNAUTHENTICATED` y `COMPANY_INACTIVE`), y registrar el RED
-- [ ] 3.2 Implementar el `queryClient` con los `onError` globales y la política de reintentos, `useSession`, `useLogin`, `RequireSession`, `RequireRole`, `homePathFor`, `LoginPage`, el router con las páginas provisionales y `NotFoundPage` (design, decisiones 4 y 5); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests con `renderApp` y MSW de los requisitos de `web-session` sobre el selector, el login, la sesión restaurada, las rutas protegidas, las rutas por rol, la página de no encontrado y la sesión vencida durante el uso (`UNAUTHENTICATED` y `COMPANY_INACTIVE`), y registrar el RED
+- [x] 3.2 Implementar el `queryClient` con los `onError` globales y la política de reintentos, `useSession`, `useLogin`, `RequireSession`, `RequireRole`, `homePathFor`, `LoginPage`, el router con las páginas provisionales y `NotFoundPage` (design, decisiones 4 y 5); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 4. Navegación por rol y cierre de sesión
 
@@ -40,10 +40,14 @@ Commit propuesto: `feat(web): add role layouts and logout`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 2.1 | `test/api/api-request.test.ts` (7 tests), `test/errors/get-error-message.test.ts` (6 tests), `test/errors/notify-error.test.tsx` (2 tests) | `Failed to resolve import "../../src/api/api-request"`: no existían el cliente ni los mensajes. Se agregó un caso no listado en la tarea: una respuesta `200` que no cumple el schema también produce `ApiError` sin código |
+| 3.1 | `test/api/query-client.test.ts` (2 tests), `test/login/login-page.test.tsx` (5 tests), `test/session/routes.test.tsx` (7 tests), `test/session/session-expiry.test.tsx` (2 tests) | `Failed to resolve import "../src/api/query-client"`: no existían el `queryClient`, la sesión, las guardas, el login ni el router |
 
 ## Notas de implementación
 
 - MSW 3 renombró la opción `onUnhandledRequest` a `onUnhandledFrame`. Con el nombre anterior la opción se ignoraba y una solicitud sin handler no hacía fallar el test; lo detectó `pnpm typecheck` en la tarea 2.3.
+- El test de humo del grupo 1 (`test/app.test.tsx`) se eliminó: verificaba un título provisional que la aplicación ya no muestra, y los tests de rutas cubren el arranque con los mismos providers.
+- `RequireSession` muestra un mensaje con "Reintentar" si `/auth/me` falla con un error distinto de `401` (por ejemplo, la API caída). Los specs no lo piden; es el mínimo para no dejar la pantalla en blanco.
+- Las guardas reaccionan a la sesión en caché: el login y el `401` solo actualizan `['session']`, y la redirección la hace la guarda, sin llamar a `navigate`.
 
 ## Workflow follow-up
 
