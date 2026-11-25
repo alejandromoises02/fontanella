@@ -63,7 +63,7 @@ describe('Demo login page', () => {
 
     await user.click(await screen.findByRole('button', { name: /Ana Gómez/ }));
 
-    expect(await screen.findByRole('heading', { name: 'Reservar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Reservar una sala' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
     expect(body).toEqual({ userId: clientUser.id });
   });

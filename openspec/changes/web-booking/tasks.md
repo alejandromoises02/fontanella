@@ -14,9 +14,9 @@ Commit propuesto: `feat(web): add theme and role layout`
 
 Commit propuesto: `feat(web): add availability grid`
 
-- [ ] 2.1 Escribir los tests de `web-booking` sobre la grilla (estados de los bloques y solo `free` elegible, hora de Argentina, datos de cada sala con imagen propia y genérica, apertura en el día hábil actual o el siguiente y en la primera instalación, cambio de instalación, fechas no elegibles, línea "Ahora" en el día actual y no en otro con `vi.setSystemTime`, error con "Reintentar") y los unitarios de `formatTime` y `todayInArgentina`, y registrar el RED
-- [ ] 2.2 Agregar `@mantine/dates` y `dayjs`; implementar `useFacilities`, `useAvailability`, `BookPage` con fecha e instalación en la URL, `AvailabilityGrid`, `NowIndicator` y la aparición escalonada con `prefers-reduced-motion` (design, decisiones 4, 5 y 7); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de `web-booking` sobre la grilla (estados de los bloques y solo `free` elegible, hora de Argentina, datos de cada sala con imagen propia y genérica, apertura en el día hábil actual o el siguiente y en la primera instalación, cambio de instalación, fechas no elegibles, línea "Ahora" en el día actual y no en otro con `vi.setSystemTime`, error con "Reintentar") y los unitarios de `formatTime` y `todayInArgentina`, y registrar el RED
+- [x] 2.2 Agregar `@mantine/dates` y `dayjs`; implementar `useFacilities`, `useAvailability`, `BookPage` con fecha e instalación en la URL, `AvailabilityGrid`, `NowIndicator` y la aparición escalonada con `prefers-reduced-motion` (design, decisiones 4, 5 y 7); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Formulario y confirmación de la reserva
 
@@ -40,6 +40,7 @@ Commit propuesto: `test(web): add booking e2e`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/layout/protected-layout.test.tsx` (3 tests), `test/booking/room-photos.test.ts` (2 tests) | `Unable to find role="navigation" and name "Secciones"` y `Unable to find role="button" and name "Cerrar sesión"`: no existía el layout; `Failed to resolve import "../../src/booking/room-photos"` |
+| 2.1 | `test/booking/time.test.ts` (6 tests), `test/booking/book-page.test.tsx` (9 tests) | `Failed to resolve import "../../src/booking/time"` y `Unable to find role="region" and name "Disponibilidad"`: no existían la página ni los helpers de fecha. Los tests de rutas, login, sesión vencida y logout fallaban porque buscaban el título provisional "Reservar"; se cambiaron a "Reservar una sala" porque la página provisional fue reemplazada (test que ya no reflejaba la pantalla) |
 
 ## Notas de implementación
 
@@ -47,6 +48,11 @@ Commit propuesto: `test(web): add booking e2e`
 - `ProtectedLayout` se insertó como ruta de layout dentro de cada `RequireRole`; las rutas no cambiaron.
 - `PlaceholderPage` ahora usa un `Container` con márgenes: al quedar dentro del layout, el título se pegaba al borde (visto con Playwright).
 - `vite build` avisa que el bundle supera 500 kB; no bloquea y se puede resolver con división de código si hace falta.
+- Los tests buscaban el `Select` de instalación con el rol `textbox`; en Mantine 9 el input expone `combobox`. Se corrigió el test (la consulta estaba mal, no el componente).
+- Los bloqueos se rotulan "Bloqueado" y no "Mantenimiento" como en el prototipo: la disponibilidad no expone el tipo de bloqueo (spec `room-availability`).
+- `MSW` arranca con handlers por defecto de instalaciones y disponibilidad, porque la página de inicio del cliente ahora los consulta en todos los tests que la abren.
+- Verificado con Playwright contra la base local: hoy a las 19:52 todos los bloques en pasado y la línea "Ahora 19:52" sobre el último bloque; mañana todos libres (el seed solo tiene historial pasado), con las fotos de Boardroom, Focus y Studio.
+- Ajustes pedidos por el desarrollador al revisar la grilla: la semana del calendario empieza en domingo; el calendario tiene un botón "Cerrar calendario" además del clic afuera (se reemplazó `DatePickerInput` por un `Popover` con `DatePicker`); y se eliminó un parpadeo al cargar. El parpadeo tenía dos causas: las celdas entraban con `translateY(4px)`, que dentro de un contenedor con `overflow-x: auto` mostraba por un instante un scroll vertical y cambiaba el ancho, y la tarjeta crecía del loader a la grilla. Ahora las celdas solo animan la opacidad, la tarjeta reserva su altura final (1042 px) mientras carga y `placeholderData: keepPreviousData` mantiene la grilla al cambiar de fecha. Tests agregados: cerrar el calendario con su botón y conservar la grilla mientras carga otra fecha. Medido con Playwright: el tamaño de la tarjeta no cambia durante la carga y no aparece scroll vertical.
 
 ## Workflow follow-up
 

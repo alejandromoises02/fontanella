@@ -51,7 +51,7 @@ describe('Role routes', () => {
     server.use(sessionHandler(clientUser));
     const { router } = renderApp('/admin/companies');
 
-    expect(await screen.findByRole('heading', { name: 'Reservar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Reservar una sala' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 

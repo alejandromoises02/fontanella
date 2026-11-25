@@ -11,7 +11,7 @@ import { renderApp } from '../render-app';
 
 async function renderClientHomeAndLogout() {
   const rendered = renderApp('/');
-  await screen.findByRole('heading', { name: 'Reservar' });
+  await screen.findByRole('heading', { name: 'Reservar una sala' });
   rendered.queryClient.setQueryData(['bookings'], []);
 
   const wrapper = ({ children }: { children: ReactNode }) => (

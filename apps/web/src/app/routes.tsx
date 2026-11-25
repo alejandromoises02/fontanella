@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { BookPage } from '../booking/book-page';
 import { ProtectedLayout } from '../layout/protected-layout';
 import { LoginPage } from '../login/login-page';
 import { NotFoundPage } from '../pages/not-found-page';
@@ -19,7 +20,7 @@ export const routes: RouteObject[] = [
           {
             element: <ProtectedLayout />,
             children: [
-              { path: '/', element: <PlaceholderPage title="Reservar" /> },
+              { path: '/', element: <BookPage /> },
               { path: '/my-bookings', element: <PlaceholderPage title="Mis reservas" /> },
             ],
           },
