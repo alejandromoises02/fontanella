@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { AppError } from './api-error.js';
 import { DOCS_PREFIX } from './docs.js';
 
-export const ACCESS_LEVELS = ['public', 'authenticated', 'admin'] as const;
+export const ACCESS_LEVELS = ['public', 'authenticated', 'client', 'admin'] as const;
 
 export type AccessLevel = (typeof ACCESS_LEVELS)[number];
 
@@ -51,6 +51,9 @@ export function registerAccessControl(
     request.sessionUser = await resolveSessionUser(request.user.sub);
     if (access === 'admin' && request.sessionUser.role !== 'admin') {
       throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Administrator access required');
+    }
+    if (access === 'client' && request.sessionUser.role !== 'client') {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Client access required');
     }
   });
 }

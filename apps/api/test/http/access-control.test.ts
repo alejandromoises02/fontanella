@@ -17,6 +17,9 @@ describe('access control', () => {
   });
 
   function addTestRoutes(server: FastifyInstance) {
+    server.get('/test/client', { config: { access: 'client' } }, async (request) => ({
+      role: request.sessionUser.role,
+    }));
     server.get('/test/admin', { config: { access: 'admin' } }, async (request) => ({
       role: request.sessionUser.role,
     }));
@@ -92,7 +95,7 @@ describe('access control', () => {
       expect(routes.length).toBeGreaterThan(0);
       expect(
         [...levels.values()].every((access) =>
-          ['public', 'authenticated', 'admin'].includes(access ?? ''),
+          ['public', 'authenticated', 'client', 'admin'].includes(access ?? ''),
         ),
       ).toBe(true);
       expect(levels.get('GET /api/v1/health')).toBe('public');
@@ -100,6 +103,7 @@ describe('access control', () => {
       expect(levels.get('POST /api/v1/auth/login')).toBe('public');
       expect(levels.get('GET /api/v1/auth/me')).toBe('authenticated');
       expect(levels.get('POST /api/v1/auth/logout')).toBe('authenticated');
+      expect(levels.get('POST /api/v1/bookings')).toBe('client');
       expect(levels.get('GET /api/docs/json')).toBe('public');
     });
 
@@ -231,6 +235,36 @@ describe('access control', () => {
 
       expect(response.statusCode).toBe(401);
       expect(response.json()).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
+    });
+  });
+
+  describe('client routes', () => {
+    it('forbids the admin', async () => {
+      const server = await startApp();
+      const session = await loginAsAdmin(server);
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/test/client',
+        cookies: { session },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    });
+
+    it('serves a client', async () => {
+      const server = await startApp();
+      const { session } = await loginAsClient(server);
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/test/client',
+        cookies: { session },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ role: 'client' });
     });
   });
 });
