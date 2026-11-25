@@ -22,10 +22,10 @@ Commit propuesto: `feat(api): add admin booking queries`
 
 Commit propuesto: `feat(api): add admin booking endpoints`
 
-- [ ] 3.1 Escribir los tests HTTP de `admin-bookings` (listado global, filtros combinados, tipo e instalación, parámetros inválidos, datos de cada registro, cancelación con motivo visible para el cliente, reserva iniciada, inexistente, ya cancelada, sin motivo, motivo largo, cliente `403`) y la expectativa de las dos rutas como `admin` en el test de niveles, y registrar el RED
-- [ ] 3.2 Implementar el código `CANCELLATION_REASON_REQUIRED`, el helper de filtros compartidos, `adminListBookingsQuerySchema`, `adminBookingSchema`, `adminCancelBookingRequestSchema`, la traducción del error nuevo y las rutas `/admin/bookings` (design, decisiones 2, 4 y 5); verificar que los tests 3.1 y los de `client-bookings` pasan (GREEN)
-- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: un cliente reserva, el administrador lista, cancela con motivo, y el cliente ve la reserva cancelada por `admin` con ese motivo; eliminar la reserva de prueba al terminar
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests HTTP de `admin-bookings` (listado global, filtros combinados, tipo e instalación, parámetros inválidos, datos de cada registro, cancelación con motivo visible para el cliente, reserva iniciada, inexistente, ya cancelada, sin motivo, motivo largo, cliente `403`) y la expectativa de las dos rutas como `admin` en el test de niveles, y registrar el RED
+- [x] 3.2 Implementar el código `CANCELLATION_REASON_REQUIRED`, el helper de filtros compartidos, `adminListBookingsQuerySchema`, `adminBookingSchema`, `adminCancelBookingRequestSchema`, la traducción del error nuevo y las rutas `/admin/bookings` (design, decisiones 2, 4 y 5); verificar que los tests 3.1 y los de `client-bookings` pasan (GREEN)
+- [x] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: un cliente reserva, el administrador lista, cancela con motivo, y el cliente ve la reserva cancelada por `admin` con ese motivo; eliminar la reserva de prueba al terminar
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -33,6 +33,16 @@ Commit propuesto: `feat(api): add admin booking endpoints`
 |---|---|---|
 | 1.1 | `test/bookings/application/cancel-booking-as-admin.test.ts` (5 tests), `test/bookings/domain/cancellation-reason.test.ts` | `Cannot find module` para `cancel-booking-as-admin.js` y `normalizeCancellationReason is not a function`. **Falso positivo:** los 3 tests de "motivo requerido" pasaban porque `CancellationReasonRequiredError` aún no existía, el import valía `undefined` y `toThrow(undefined)` acepta cualquier error. Tras implementar validan la clase correcta |
 | 2.1 | `test/bookings/infrastructure/admin-booking-queries.test.ts` (11 tests) | `repository.listAll` / `findById` / `cancelAsAdmin is not a function`: el adaptador no implementaba `AdminBookingRepository` |
+| 3.1 | `test/http/admin-bookings.test.ts` (16 tests), `test/http/access-control.test.ts` | `404`: no existían `GET /admin/bookings` ni `POST /admin/bookings/:id/cancel`; el test de niveles no encontraba las rutas |
+
+## Notas de implementación
+
+- Los campos y las validaciones de rango del listado se extrajeron a `listQueryFields` y `withDateRangeChecks` en `packages/shared`; el listado del cliente los reutiliza sin cambios de comportamiento (sus 18 tests siguen en verde).
+- El body de la cancelación es opcional: una solicitud sin body o sin `reason` llega al dominio y responde `CANCELLATION_REASON_REQUIRED`.
+
+## Verificación manual (tarea 3.3)
+
+Con `pnpm dev:api` y la base local: Ana reserva Focus el 1/12; el administrador la ve en el listado del día con empresa Atlas Consulting y creadora Ana Torres; cancelar sin motivo responde `400 CANCELLATION_REASON_REQUIRED`; con motivo responde `200`; Ana ve la reserva con `cancelledBy` `admin` y el motivo; Ana en `/admin/bookings` recibe `403`. Sin errores en el log. La reserva de prueba se eliminó.
 
 ## Workflow follow-up
 
