@@ -23,6 +23,7 @@ import { adminBookingRoutes } from './modules/bookings/http/admin-booking.routes
 import { KyselyBookingRepository } from './modules/bookings/infrastructure/kysely-booking-repository.js';
 import { companiesRoutes } from './modules/companies/companies.routes.js';
 import { KyselyCompanyRepository } from './modules/companies/kysely-company-repository.js';
+import { metricsRoutes } from './modules/metrics/metrics.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { roomsRoutes } from './modules/rooms/rooms.routes.js';
 import type { AuthMode } from './shared/config.js';
@@ -105,6 +106,7 @@ export function buildApp(options: AppOptions) {
     companies: new KyselyCompanyRepository(options.db),
     clock,
   });
+  app.register(metricsRoutes, { prefix: '/api/v1/admin', db: options.db });
 
   return app;
 }

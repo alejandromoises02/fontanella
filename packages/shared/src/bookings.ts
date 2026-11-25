@@ -35,7 +35,7 @@ const listQueryFields = {
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 };
 
-function withDateRangeChecks<
+export function withDateRangeChecks<
   S extends z.ZodType<{ from?: string | undefined; to?: string | undefined }>,
 >(schema: S): S {
   return schema
