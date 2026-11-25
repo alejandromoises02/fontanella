@@ -14,9 +14,10 @@ Commit propuesto: `feat(api): add create booking use case`
 
 Commit propuesto: `feat(api): add kysely booking repository`
 
-- [ ] 2.1 Escribir los tests de integración de `KyselyBookingRepository` (crea la reserva con `blocked_until` de la sala, solapamiento → `RoomNotAvailableError`, sala inexistente → `RoomNotFoundError`, 10 inserciones concurrentes → exactamente una) en `test/bookings/infrastructure/kysely-booking-repository.test.ts`, y registrar el RED
-- [ ] 2.2 Implementar el adaptador con la traducción de errores de la base (design, decisión 3); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de integración de `KyselyBookingRepository` (crea la reserva con `blocked_until` de la sala, solapamiento → `RoomNotAvailableError`, sala inexistente → `RoomNotFoundError`, 10 inserciones concurrentes → exactamente una) en `test/bookings/infrastructure/kysely-booking-repository.test.ts`, y registrar el RED
+- [x] 2.2 Implementar el adaptador con la traducción de errores de la base (design, decisión 3); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.2.1 Agregar un test determinista de la *race condition*: una transacción sin confirmar bloquea una inserción concurrente por el mismo horario, que falla con `RoomNotAvailableError` al confirmarse la primera (design, Riesgos)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoint `POST /bookings`
 
@@ -32,6 +33,8 @@ Commit propuesto: `feat(api): add create booking endpoint`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/bookings/application/create-booking.test.ts` (4 tests) | `Cannot find module '../../../src/modules/bookings/application/create-booking.js'`: no existía el caso de uso |
+| 2.1 | `test/bookings/infrastructure/kysely-booking-repository.test.ts` (4 tests) | `Cannot find module '../../../src/modules/bookings/infrastructure/kysely-booking-repository.js'`: no existía el adaptador |
+| 2.2.1 | "makes a competing booking wait for an uncommitted one" | Se agregó después del GREEN al detectar que los 9 rechazos no prueban concurrencia real (inserciones en serie también fallan). Pasa con el adaptador existente: la garantía es del exclusion constraint; estable en 3 corridas |
 
 ## Workflow follow-up
 

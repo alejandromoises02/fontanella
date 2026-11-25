@@ -88,11 +88,11 @@ Se agrega `client` a `ACCESS_LEVELS`. El hook exige sesión y, si el rol no es `
 
 ### 9. Test de concurrencia
 
-Se siembran 10 empresas con un cliente cada una, se inician 10 sesiones y se envían las 10 solicitudes con `Promise.all` sobre `app.inject`. Cada `inject` usa su propia conexión del pool, por lo que las inserciones compiten en PostgreSQL. Se verifica: un `201`, nueve `409 ROOM_NOT_AVAILABLE` y una sola fila confirmada en la base. Un segundo test igual, a nivel del repositorio, aísla la garantía de la base de la capa HTTP.
+Se siembran 10 empresas con un cliente cada una, se inician 10 sesiones y se envían las 10 solicitudes con `Promise.all` sobre `app.inject`. Cada `inject` usa su propia conexión del pool, por lo que las inserciones compiten en PostgreSQL. Se verifica: un `201`, nueve `409 ROOM_NOT_AVAILABLE` y una sola fila confirmada en la base. Un segundo test igual, a nivel del repositorio, aísla la garantía de la base de la capa HTTP, y un tercero reproduce la *race condition* de forma determinista (ver Riesgos).
 
 ## Risks / Trade-offs
 
-- [El test de concurrencia podría pasar por serialización accidental] → Se verifica además que hubo nueve rechazos `409`, que solo se producen si las inserciones llegaron a competir en la base.
+- [El test de concurrencia podría pasar por serialización accidental] → Los nueve rechazos no lo descartan: inserciones en serie también fallarían con `23P01`. Por eso se agrega un test determinista a nivel del repositorio: una transacción inserta sin confirmar, una segunda inserción por el mismo horario queda bloqueada esperándola y, al confirmarse la primera, falla con `RoomNotAvailableError`. Sin el exclusion constraint, la segunda se insertaría de inmediato y el test fallaría.
 - [Nivel de acceso nuevo] → Modifica la spec `access-control`; los tests de declaración de rutas se actualizan con la nueva ruta.
 
 ## Migration Plan
