@@ -1,5 +1,9 @@
-import { Title } from '@mantine/core';
+import { Container, Title } from '@mantine/core';
 
 export function PlaceholderPage({ title }: { title: string }) {
-  return <Title order={1}>{title}</Title>;
+  return (
+    <Container size="lg" py="xl">
+      <Title order={1}>{title}</Title>
+    </Container>
+  );
 }

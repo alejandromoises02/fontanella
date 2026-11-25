@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(web): add theme and role layout`
 
-- [ ] 1.1 Escribir los tests de "Navegación por rol" y "Botón de cierre de sesión" de `web-session` (nombre, empresa, secciones del rol, sección marcada, cliente sin secciones de administración, cerrar sesión lleva al login) y los unitarios de `roomPhotoFor` (sala del seed y genérica), y registrar el RED
-- [ ] 1.2 Agregar `@fontsource-variable/figtree`, descargar y optimizar las fotos en `apps/web/public/rooms/`, crear el tema y `RoomBackdrop`, `roomPhotos` con `roomPhotoFor`, y `ProtectedLayout` con las secciones por rol dentro de cada `RequireRole` (design, decisiones 1 a 3); verificar que los tests 1.1 y los del change 15 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests de "Navegación por rol" y "Botón de cierre de sesión" de `web-session` (nombre, empresa, secciones del rol, sección marcada, cliente sin secciones de administración, cerrar sesión lleva al login) y los unitarios de `roomPhotoFor` (sala del seed y genérica), y registrar el RED
+- [x] 1.2 Agregar `@fontsource-variable/figtree`, descargar y optimizar las fotos en `apps/web/public/rooms/`, crear el tema y `RoomBackdrop`, `roomPhotos` con `roomPhotoFor`, y `ProtectedLayout` con las secciones por rol dentro de cada `RequireRole` (design, decisiones 1 a 3); verificar que los tests 1.1 y los del change 15 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Grilla de disponibilidad
 
@@ -39,6 +39,14 @@ Commit propuesto: `test(web): add booking e2e`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/layout/protected-layout.test.tsx` (3 tests), `test/booking/room-photos.test.ts` (2 tests) | `Unable to find role="navigation" and name "Secciones"` y `Unable to find role="button" and name "Cerrar sesión"`: no existía el layout; `Failed to resolve import "../../src/booking/room-photos"` |
+
+## Notas de implementación
+
+- Fotos de Unsplash (licencia que permite el uso sin atribución) descargadas en 800 x 320 para las salas y la genérica, y en 1920 x 1200 para el fondo; pesan entre 40 KB y 300 KB.
+- `ProtectedLayout` se insertó como ruta de layout dentro de cada `RequireRole`; las rutas no cambiaron.
+- `PlaceholderPage` ahora usa un `Container` con márgenes: al quedar dentro del layout, el título se pegaba al borde (visto con Playwright).
+- `vite build` avisa que el bundle supera 500 kB; no bloquea y se puede resolver con división de código si hace falta.
 
 ## Workflow follow-up
 

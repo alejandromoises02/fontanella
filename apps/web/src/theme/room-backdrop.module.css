@@ -1,0 +1,43 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(0.5px);
+  opacity: 0;
+  transform: scale(1.04);
+  animation: backdrop-in 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
+}
+
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(245 247 250 / 0.28) 0%,
+    rgb(245 247 250 / 0.4) 45%,
+    rgb(245 247 250 / 0.55) 100%
+  );
+}
+
+@keyframes backdrop-in {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
