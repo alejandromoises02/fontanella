@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `chore(web): scaffold web app`
 
-- [ ] 1.1 Crear `apps/web` con Vite, React y TypeScript, `@fontanella/shared` como dependencia, `MantineProvider` con el tema por defecto y una página mínima; configurar el proxy de `/api` hacia `http://127.0.0.1:3000` y `tsconfig.json` (design, decisiones 1 y 8); verificar que `pnpm dev:web` sirve la página y que `curl` a `/api/v1/health` por el puerto de Vite responde `200` con `pnpm dev:api` levantado
-- [ ] 1.2 Configurar Vitest con jsdom, React Testing Library y MSW, con un test de humo que renderiza la página mínima; agregar las reglas de navegador y de React hooks en `eslint.config.js` y los scripts `dev:web` y `build:web` en la raíz (design, decisiones 7 y 8); verificar que `pnpm build:web` genera `apps/web/dist` y que el test de humo pasa
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Crear `apps/web` con Vite, React y TypeScript, `@fontanella/shared` como dependencia, `MantineProvider` con el tema por defecto y una página mínima; configurar el proxy de `/api` hacia `http://127.0.0.1:3000` y `tsconfig.json` (design, decisiones 1 y 8); verificar que `pnpm dev:web` sirve la página y que `curl` a `/api/v1/health` por el puerto de Vite responde `200` con `pnpm dev:api` levantado
+- [x] 1.2 Configurar Vitest con jsdom, React Testing Library y MSW, con un test de humo que renderiza la página mínima; agregar las reglas de navegador y de React hooks en `eslint.config.js` y los scripts `dev:web` y `build:web` en la raíz (design, decisiones 7 y 8); verificar que `pnpm build:web` genera `apps/web/dist` y que el test de humo pasa
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Cliente de la API y mensajes de error
 
