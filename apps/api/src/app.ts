@@ -21,6 +21,8 @@ import {
 } from './modules/bookings/http/booking.routes.js';
 import { adminBookingRoutes } from './modules/bookings/http/admin-booking.routes.js';
 import { KyselyBookingRepository } from './modules/bookings/infrastructure/kysely-booking-repository.js';
+import { companiesRoutes } from './modules/companies/companies.routes.js';
+import { KyselyCompanyRepository } from './modules/companies/kysely-company-repository.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { roomsRoutes } from './modules/rooms/rooms.routes.js';
 import type { AuthMode } from './shared/config.js';
@@ -97,6 +99,11 @@ export function buildApp(options: AppOptions) {
     adminBookings: bookingRepository,
     cancelBookingAsAdmin: cancelBookingAsAdmin({ repository: bookingRepository, clock }),
     createRoomBlock: createRoomBlock({ repository: bookingRepository, clock }),
+  });
+  app.register(companiesRoutes, {
+    prefix: '/api/v1/admin',
+    companies: new KyselyCompanyRepository(options.db),
+    clock,
   });
 
   return app;

@@ -22,10 +22,10 @@ Commit propuesto: `feat(api): add company repository`
 
 Commit propuesto: `feat(api): add admin company endpoints`
 
-- [ ] 3.1 Escribir los tests HTTP de `company-management` (listado sin bajas, cliente `403` en las cuatro rutas, alta con nombre recortado visible en el listado, nombre en uso `409`, nombre de empresa dada de baja `201`, nombre vacío o largo `400`, empresa nueva en `demo-users` que inicia sesión y reserva, vista previa con reservas afectadas, vista previa `404`, baja con reservas futuras visible para el cliente y horario liberado, reserva creada después de la vista previa, efecto sobre la sesión y el login, baja repetida `404`) y la expectativa de las cuatro rutas como `admin` en el test de niveles, y registrar el RED
-- [ ] 3.2 Implementar `COMPANY_NAME_TAKEN` y `COMPANY_NOT_FOUND`, los schemas de empresas en `packages/shared` y `companies.routes.ts` con su registro en `app.ts` (design, decisión 5); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: alta de una empresa, su usuario en `demo-users`, una reserva con ese usuario, vista previa con esa reserva, baja con `cancelledBookings` 1, la sesión del usuario recibe `401 COMPANY_INACTIVE`; eliminar la empresa, su usuario y su reserva de prueba al terminar
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests HTTP de `company-management` (listado sin bajas, cliente `403` en las cuatro rutas, alta con nombre recortado visible en el listado, nombre en uso `409`, nombre de empresa dada de baja `201`, nombre vacío o largo `400`, empresa nueva en `demo-users` que inicia sesión y reserva, vista previa con reservas afectadas, vista previa `404`, baja con reservas futuras visible para el cliente y horario liberado, reserva creada después de la vista previa, efecto sobre la sesión y el login, baja repetida `404`) y la expectativa de las cuatro rutas como `admin` en el test de niveles, y registrar el RED
+- [x] 3.2 Implementar `COMPANY_NAME_TAKEN` y `COMPANY_NOT_FOUND`, los schemas de empresas en `packages/shared` y `companies.routes.ts` con su registro en `app.ts` (design, decisión 5); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: alta de una empresa, su usuario en `demo-users`, una reserva con ese usuario, vista previa con esa reserva, baja con `cancelledBookings` 1, la sesión del usuario recibe `401 COMPANY_INACTIVE`; eliminar la empresa, su usuario y su reserva de prueba al terminar
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -33,12 +33,17 @@ Commit propuesto: `feat(api): add admin company endpoints`
 |---|---|---|
 | 1.1 | `test/bookings/infrastructure/active-company-booking.test.ts`, `test/bookings/http/booking-errors-http.test.ts` | `promise resolved instead of rejecting`: una empresa dada de baja podía reservar y una reserva esperaba sin efecto a una baja sin confirmar; la baja no esperaba a una reserva sin confirmar (`expected false to be true`); `CompanyInactiveError is not a constructor`. El test de dos reservas de la misma empresa sin esperas pasaba desde el inicio: fija que `FOR SHARE` no serializa reservas entre sí |
 | 2.1 | `test/companies/kysely-company-repository.test.ts` (12 tests) | `Cannot find module` para `company-errors.js`: no existía el módulo `companies`. **Test corregido:** la reserva cancelada del fixture de la vista previa no tenía `cancelled_by_user_id` y violaba `bookings_cancellation_check` |
+| 3.1 | `test/http/company-management.test.ts` (19 tests), `test/http/access-control.test.ts` | `404`: no existían las rutas `/admin/companies`; el test de niveles no encontraba las cuatro rutas |
 
 ## Notas de implementación
 
 - La verificación de empresa activa se hizo con un único `INSERT ... SELECT ... FOR SHARE` y no con una transacción de dos sentencias como decía el design: el repositorio se usa sobre transacciones abiertas en los tests de concurrencia existentes y Kysely no admite transacciones anidadas. Se actualizó el design.
 - El caso de la baja confirmada después del hook de acceso no se puede provocar por HTTP sin controlar el orden de las transacciones; se probó en el repositorio con transacciones abiertas y por HTTP solo la traducción del error.
 - Los tests de concurrencia del grupo 1 y del repositorio de empresas se repitieron 10 veces seguidas sin fallos.
+
+## Verificación manual (tarea 3.3)
+
+Con `pnpm dev:api` y la base local: el administrador dio de alta `  Nimbus Labs ` (`201`, nombre recortado); `nimbus labs` respondió `409 COMPANY_NAME_TAKEN`; el usuario demo apareció en `demo-users`, inició sesión y reservó Studio el 3/12 (`201`); la vista previa informó esa reserva (`count` 1); la baja respondió `200` con `cancelledBookings` 1; la sesión del usuario recibió `401 COMPANY_INACTIVE` y la empresa dejó de aparecer en el login. Sin errores en el log. La empresa, su usuario y su reserva se eliminaron de la base.
 
 ## Workflow follow-up
 
