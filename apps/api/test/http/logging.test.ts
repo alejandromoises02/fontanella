@@ -21,7 +21,7 @@ describe('request logs', () => {
       },
     });
     app = buildTestApp({ logger: { ...createLoggerOptions('info'), stream } });
-    app.get('/test/cookie', async (_request, reply) =>
+    app.get('/test/cookie', { config: { access: 'public' } }, async (_request, reply) =>
       reply.header('set-cookie', 'session=response-token').send({ ok: true }),
     );
 

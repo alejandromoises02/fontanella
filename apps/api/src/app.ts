@@ -6,10 +6,15 @@ import {
 } from '@fastify/type-provider-zod';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Kysely } from 'kysely';
-import { authRoutes, DEFAULT_LOGIN_RATE_LIMIT } from './modules/auth/auth.routes.js';
+import {
+  authRoutes,
+  DEFAULT_LOGIN_RATE_LIMIT,
+  resolveActiveUser,
+} from './modules/auth/auth.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import type { AuthMode } from './shared/config.js';
 import type { Database } from './shared/database/schema.js';
+import { registerAccessControl } from './shared/http/access-control.js';
 import { registerDocs } from './shared/http/docs.js';
 import { registerErrorHandling } from './shared/http/error-handler.js';
 import {
@@ -53,6 +58,9 @@ export function buildApp(options: AppOptions) {
 
   registerSecurity(app, options.rateLimit ?? DEFAULT_RATE_LIMIT);
   registerSession(app, options.auth.jwtSecret);
+  registerAccessControl(app, {
+    resolveSessionUser: (userId) => resolveActiveUser(options.db, userId),
+  });
   registerDocs(app);
   app.register(healthRoutes, { prefix: '/api/v1', db: options.db });
   app.register(authRoutes, {
