@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add metrics period and segment calculations`
 
-- [ ] 1.1 Escribir los tests unitarios de `metrics-period.ts` (instantes del período local, días hábiles y cantidad por día de la semana, período anterior de igual largo, cambio de mes) y de `segments.ts` (cada segmento con su umbral exacto y su borde, empresa en varios segmentos, `top` con empresas sin horas, sugerencia cruzada con las 3 celdas de menor ocupación y su desempate), y registrar el RED
-- [ ] 1.2 Implementar `metrics-period.ts` y `segments.ts` (design, decisiones 2 y 5); verificar que los tests 1.1 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `metrics-period.ts` (instantes del período local, días hábiles y cantidad por día de la semana, período anterior de igual largo, cambio de mes) y de `segments.ts` (cada segmento con su umbral exacto y su borde, empresa en varios segmentos, `top` con empresas sin horas, sugerencia cruzada con las 3 celdas de menor ocupación y su desempate), y registrar el RED
+- [x] 1.2 Implementar `metrics-period.ts` y `segments.ts` (design, decisiones 2 y 5); verificar que los tests 1.1 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Consultas de métricas
 
@@ -31,6 +31,11 @@ Commit propuesto: `feat(api): add admin metrics endpoints`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/metrics/metrics-period.test.ts`, `test/metrics/segments.test.ts` (12 tests) | `Cannot find module` para `metrics-period.js` y `segments.js`. **Test corregido antes de implementar:** los valores del borde de bajo uso no estaban en el borde real (promedio 27,4 en lugar de 40) |
+
+## Notas de implementación
+
+- Los umbrales de los segmentos viven en `SEGMENT_THRESHOLDS` (`segments.ts`). Dentro de cada segmento las empresas se ordenan por horas de mayor a menor y luego por nombre.
 
 ## Workflow follow-up
 
