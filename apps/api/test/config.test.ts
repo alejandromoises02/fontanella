@@ -14,6 +14,7 @@ describe('readConfig', () => {
       logLevel: 'info',
       rateLimit: { max: 100, timeWindow: 60_000 },
       auth: { jwtSecret: JWT_SECRET, mode: 'disabled' },
+      bookingRules: { maxDurationMinutes: null },
     });
   });
 
@@ -47,5 +48,23 @@ describe('readConfig', () => {
 
   it('rejects an unknown AUTH_MODE', () => {
     expect(() => readConfig({ ...REQUIRED, AUTH_MODE: 'open' })).toThrow(/AUTH_MODE/);
+  });
+
+  it('treats BOOKING_MAX_DURATION_MINUTES=0 as no maximum', () => {
+    expect(readConfig({ ...REQUIRED, BOOKING_MAX_DURATION_MINUTES: '0' }).bookingRules).toEqual({
+      maxDurationMinutes: null,
+    });
+  });
+
+  it('reads a booking maximum in minutes', () => {
+    expect(readConfig({ ...REQUIRED, BOOKING_MAX_DURATION_MINUTES: '240' }).bookingRules).toEqual({
+      maxDurationMinutes: 240,
+    });
+  });
+
+  it.each(['45', '-30', 'eight'])('rejects BOOKING_MAX_DURATION_MINUTES=%s', (value) => {
+    expect(() => readConfig({ ...REQUIRED, BOOKING_MAX_DURATION_MINUTES: value })).toThrow(
+      /BOOKING_MAX_DURATION_MINUTES/,
+    );
   });
 });

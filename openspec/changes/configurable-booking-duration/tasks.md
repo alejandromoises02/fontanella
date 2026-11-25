@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): make booking max duration configurable`
 
-- [ ] 1.1 Escribir los tests unitarios de `validateBookingSchedule` (30 minutos y 8 horas válidas sin máximo, 08:00 a 20:00 válida sin máximo, 4 h 30 rechazada y 4 h válida con 240, fin anterior al inicio y distinto día rechazados, bloqueo de 12 horas sigue válido) y de `readConfig` (`BOOKING_MAX_DURATION_MINUTES` ausente, `0`, `240` y `45` inválido con mensaje que la menciona), y registrar el RED
-- [ ] 1.2 Implementar la variable en `envSchema`, `bookingRules` en `Config`, el máximo opcional en `validateBookingSchedule` con su mensaje, y `maxDurationMinutes` en `createBooking` y `buildApp` (design, decisiones 1 y 2); actualizar los tests existentes que asumían 8 horas fijas explicando el motivo; verificar GREEN
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `validateBookingSchedule` (30 minutos y 8 horas válidas sin máximo, 08:00 a 20:00 válida sin máximo, 4 h 30 rechazada y 4 h válida con 240, fin anterior al inicio y distinto día rechazados, bloqueo de 12 horas sigue válido) y de `readConfig` (`BOOKING_MAX_DURATION_MINUTES` ausente, `0`, `240` y `45` inválido con mensaje que la menciona), y registrar el RED
+- [x] 1.2 Implementar la variable en `envSchema`, `bookingRules` en `Config`, el máximo opcional en `validateBookingSchedule` con su mensaje, y `maxDurationMinutes` en `createBooking` y `buildApp` (design, decisiones 1 y 2); actualizar los tests existentes que asumían 8 horas fijas explicando el motivo; verificar GREEN
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Consulta de las reglas
 
@@ -30,6 +30,12 @@ Commit propuesto: `feat(web): limit booking ends with the configured max`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/domain/booking-rules.test.ts`, `test/bookings/application/create-booking.test.ts`, `test/config.test.ts` (12 tests) | Sin máximo, 08:00 a 16:30 y 08:00 a 20:00 se rechazaban con `INVALID_DURATION` (el valor por defecto era 8 horas); `maxDurationMinutes: null` no se aceptaba; `readConfig` no devolvía `bookingRules` ni validaba `BOOKING_MAX_DURATION_MINUTES`. **Pasaron desde el inicio:** "igual al máximo" y "más largo que el máximo" con 240 minutos, porque la regla ya aceptaba un máximo explícito (lo usaban los bloqueos) |
+
+## Notas de implementación
+
+- **Tests modificados por el cambio de spec:** "rejects more than 8 hours" pasó a "accepts more than 8 hours without a maximum" (el spec `booking-rules` ahora lo permite); el test "validates against the injected clock" arma `createBooking` a mano y ahora pasa `maxDurationMinutes: null`, porque la dependencia es obligatoria para que ningún llamador quede limitado por accidente.
+- El mensaje técnico de `INVALID_DURATION` expresa el máximo en horas cuando es múltiplo de 60 ("12 hours" en los bloqueos) y en minutos en otro caso.
 
 ## Workflow follow-up
 

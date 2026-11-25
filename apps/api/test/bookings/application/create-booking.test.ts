@@ -29,9 +29,9 @@ class InMemoryBookingRepository implements BookingRepository {
   }
 }
 
-function setup() {
+function setup(maxDurationMinutes: number | null = null) {
   const repository = new InMemoryBookingRepository();
-  const create = createBooking({ repository, clock: () => NOW });
+  const create = createBooking({ repository, clock: () => NOW, maxDurationMinutes });
   return { repository, create };
 }
 
@@ -74,6 +74,7 @@ describe('createBooking', () => {
     const create = createBooking({
       repository,
       clock: () => new Date('2026-12-01T10:10:00-03:00'),
+      maxDurationMinutes: null,
     });
 
     await expect(create(command)).rejects.toBeInstanceOf(BookingRuleError);
@@ -85,5 +86,30 @@ describe('createBooking', () => {
     repository.failure = new RoomNotAvailableError();
 
     await expect(create(command)).rejects.toBeInstanceOf(RoomNotAvailableError);
+  });
+
+  it('accepts a full business day without a configured maximum', async () => {
+    const { repository, create } = setup();
+
+    await create({
+      ...command,
+      startsAt: new Date('2026-12-01T08:00:00-03:00'),
+      endsAt: new Date('2026-12-01T20:00:00-03:00'),
+    });
+
+    expect(repository.bookings).toHaveLength(1);
+  });
+
+  it('rejects a booking longer than the configured maximum without storing it', async () => {
+    const { repository, create } = setup(240);
+
+    await expect(
+      create({
+        ...command,
+        startsAt: new Date('2026-12-01T10:00:00-03:00'),
+        endsAt: new Date('2026-12-01T14:30:00-03:00'),
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_DURATION' });
+    expect(repository.bookings).toHaveLength(0);
   });
 });

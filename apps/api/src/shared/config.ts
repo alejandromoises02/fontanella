@@ -16,9 +16,19 @@ const envSchema = z.object({
     .string({ error: 'is required' })
     .min(32, { error: 'must have at least 32 characters' }),
   AUTH_MODE: z.enum(AUTH_MODES).default('disabled'),
+  BOOKING_MAX_DURATION_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .refine((minutes) => minutes % 30 === 0, { error: 'must be 0 or a multiple of 30' })
+    .default(0),
 });
 
 export type LogLevel = (typeof LOG_LEVELS)[number];
+
+export interface BookingRulesConfig {
+  maxDurationMinutes: number | null;
+}
 
 export interface Config {
   databaseUrl: string;
@@ -27,6 +37,7 @@ export interface Config {
   logLevel: LogLevel;
   rateLimit: { max: number; timeWindow: number };
   auth: { jwtSecret: string; mode: AuthMode };
+  bookingRules: BookingRulesConfig;
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -38,7 +49,15 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .join('; ');
     throw new Error(`Invalid environment configuration (${problems})`);
   }
-  const { HOST, PORT, LOG_LEVEL, RATE_LIMIT_MAX, JWT_SECRET, AUTH_MODE } = result.data;
+  const {
+    HOST,
+    PORT,
+    LOG_LEVEL,
+    RATE_LIMIT_MAX,
+    JWT_SECRET,
+    AUTH_MODE,
+    BOOKING_MAX_DURATION_MINUTES,
+  } = result.data;
   return {
     databaseUrl,
     host: HOST,
@@ -46,5 +65,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     logLevel: LOG_LEVEL,
     rateLimit: { max: RATE_LIMIT_MAX, timeWindow: 60_000 },
     auth: { jwtSecret: JWT_SECRET, mode: AUTH_MODE },
+    bookingRules: {
+      maxDurationMinutes: BOOKING_MAX_DURATION_MINUTES === 0 ? null : BOOKING_MAX_DURATION_MINUTES,
+    },
   };
 }

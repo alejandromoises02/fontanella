@@ -26,7 +26,7 @@ import { KyselyCompanyRepository } from './modules/companies/kysely-company-repo
 import { metricsRoutes } from './modules/metrics/metrics.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import { roomsRoutes } from './modules/rooms/rooms.routes.js';
-import type { AuthMode } from './shared/config.js';
+import type { AuthMode, BookingRulesConfig } from './shared/config.js';
 import type { Database } from './shared/database/schema.js';
 import { registerAccessControl } from './shared/http/access-control.js';
 import { registerDocs } from './shared/http/docs.js';
@@ -50,6 +50,7 @@ export interface AppOptions {
   auth: AuthOptions;
   clock?: () => Date;
   bookingRateLimit?: RateLimitOptions;
+  bookingRules?: BookingRulesConfig;
   db: Kysely<Database>;
   logger?: FastifyServerOptions['logger'];
   rateLimit?: RateLimitOptions;
@@ -88,9 +89,14 @@ export function buildApp(options: AppOptions) {
   const clock = options.clock ?? (() => new Date());
   app.register(roomsRoutes, { prefix: '/api/v1', db: options.db, clock });
   const bookingRepository = new KyselyBookingRepository(options.db);
+  const bookingRules = options.bookingRules ?? { maxDurationMinutes: null };
   app.register(bookingRoutes, {
     prefix: '/api/v1',
-    createBooking: createBooking({ repository: bookingRepository, clock }),
+    createBooking: createBooking({
+      repository: bookingRepository,
+      clock,
+      maxDurationMinutes: bookingRules.maxDurationMinutes,
+    }),
     cancelBooking: cancelBooking({ repository: bookingRepository, clock }),
     companyBookings: bookingRepository,
     createRateLimit: options.bookingRateLimit ?? DEFAULT_BOOKING_RATE_LIMIT,
