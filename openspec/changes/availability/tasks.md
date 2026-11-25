@@ -22,10 +22,10 @@ Commit propuesto: `feat(api): add availability grid calculation`
 
 Commit propuesto: `feat(api): add daily availability endpoint`
 
-- [ ] 3.1 Escribir los tests HTTP de "Grilla del día", "Estado de cada bloque" (propia, ajena, bloqueo, cancelada), "Sin datos de otras empresas", "Fechas consultables" e "Instalación inexistente", y la expectativa de `GET /api/v1/availability` como `authenticated`, y registrar el RED
-- [ ] 3.2 Implementar `availabilityQuerySchema` y `availabilityResponseSchema`, `findFacility`, `findDayOccupancy` y la ruta `GET /availability` (design, decisiones 2 y 6); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: login como cliente, una reserva propia, y la grilla del día muestra `own` para esa empresa y `occupied` para otra; eliminar la reserva de prueba al terminar
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests HTTP de "Grilla del día", "Estado de cada bloque" (propia, ajena, bloqueo, cancelada), "Sin datos de otras empresas", "Fechas consultables" e "Instalación inexistente", y la expectativa de `GET /api/v1/availability` como `authenticated`, y registrar el RED
+- [x] 3.2 Implementar `availabilityQuerySchema` y `availabilityResponseSchema`, `findFacility`, `findDayOccupancy` y la ruta `GET /availability` (design, decisiones 2 y 6); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: login como cliente, una reserva propia, y la grilla del día muestra `own` para esa empresa y `occupied` para otra; eliminar la reserva de prueba al terminar
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -33,11 +33,16 @@ Commit propuesto: `feat(api): add daily availability endpoint`
 |---|---|---|
 | 1.1 | `test/http/facilities.test.ts` (2 tests), `test/http/access-control.test.ts` | `404`: no existía `GET /api/v1/facilities`, y el test de niveles no encontraba la ruta |
 | 2.1 | `test/bookings/domain/local-time.test.ts`, `test/rooms/availability-grid.test.ts`, `test/rooms/availability-date.test.ts` (16 tests) | `localTimeToInstant is not a function` y `Cannot find module` para `availability-grid.js` y `availability-date.js`: no existían |
+| 3.1 | `test/http/availability.test.ts` (9 de 10 tests), `test/http/access-control.test.ts` | `404`: no existía `GET /api/v1/availability`. El test "does not expose data of other companies" pasaba desde el inicio porque un `404` no contiene datos; tras implementar es el que verifica el aislamiento |
 
 ## Notas de implementación
 
 - `addDays`, privada en `booking-rules.ts`, se reemplazó por `addLocalDays` exportada desde `local-time.ts`. Los 21 tests de `booking-rules` siguen en verde sin cambios.
 - `SlotStatus` y `slotStatusSchema` se definieron en `packages/shared/src/availability.ts` en el grupo 2, porque la grilla pura ya los necesita; el schema de respuesta completo llega en el grupo 3.
+
+## Verificación manual (tarea 3.3)
+
+Con `pnpm dev:api` y la base local: Ana (Atlas) reserva Focus el 1/12 de 10:00 a 11:00; la grilla de Downtown muestra el bloque de 10:00 como `own` para Ana y `occupied` para Bruno (Brightline), sin el identificador de la reserva en ninguna de las dos respuestas; un sábado responde `422 OUTSIDE_BUSINESS_HOURS`. Sin errores en el log. La reserva de prueba se eliminó de la base local.
 
 ## Workflow follow-up
 
