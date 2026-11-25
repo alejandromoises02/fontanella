@@ -117,10 +117,11 @@ export function BookPage() {
         )}
       </Paper>
 
-      {selection && (
+      {selection && availability.data && (
         <BookingModal
           key={`${selection.room.id}|${selection.slotIndex}`}
           selection={selection}
+          facilityName={availability.data.facility.name}
           date={date}
           submitting={createBooking.isPending}
           onClose={() => setSelection(null)}
