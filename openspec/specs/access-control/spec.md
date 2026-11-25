@@ -8,12 +8,12 @@ Garantiza que ningún endpoint quede expuesto por omisión: cada ruta declara qu
 
 ### Requirement: Nivel de acceso declarado
 
-Cada ruta de la API SHALL declarar su nivel de acceso: `public`, `authenticated` o `admin`. La aplicación SHALL NOT iniciar si una ruta no lo declara. Las rutas de la documentación (`/api/docs`) SHALL ser `public`.
+Cada ruta de la API SHALL declarar su nivel de acceso: `public`, `authenticated`, `client` o `admin`. La aplicación SHALL NOT iniciar si una ruta no lo declara. Las rutas de la documentación (`/api/docs`) SHALL ser `public`.
 
 #### Scenario: Todas las rutas declaradas
 
 - **WHEN** se construye la aplicación
-- **THEN** cada ruta registrada tiene un nivel de acceso `public`, `authenticated` o `admin`
+- **THEN** cada ruta registrada tiene un nivel de acceso `public`, `authenticated`, `client` o `admin`
 
 #### Scenario: Ruta sin nivel de acceso
 
@@ -25,10 +25,11 @@ Cada ruta de la API SHALL declarar su nivel de acceso: `public`, `authenticated`
 - **WHEN** se construye la aplicación con el login de demostración habilitado
 - **THEN** `GET /api/v1/health`, `GET /api/v1/auth/demo-users`, `POST /api/v1/auth/login` y las rutas de `/api/docs` son `public`
 - **AND** `GET /api/v1/auth/me` y `POST /api/v1/auth/logout` son `authenticated`
+- **AND** `POST /api/v1/bookings` es `client`
 
 ### Requirement: Sesión obligatoria por defecto
 
-Toda ruta `authenticated` o `admin` SHALL exigir una sesión válida antes de validar el request. Sin sesión válida SHALL responder `401` con código `UNAUTHENTICATED`.
+Toda ruta `authenticated`, `client` o `admin` SHALL exigir una sesión válida antes de validar el request. Sin sesión válida SHALL responder `401` con código `UNAUTHENTICATED`.
 
 #### Scenario: Ruta protegida sin sesión
 
@@ -47,7 +48,7 @@ Toda ruta `authenticated` o `admin` SHALL exigir una sesión válida antes de va
 
 ### Requirement: Usuario y empresa activos en cada request
 
-En cada request a una ruta `authenticated` o `admin`, la API SHALL verificar en la base que el usuario de la sesión exista y que su empresa siga activa, y SHALL usar el rol y la empresa leídos de la base. Si el usuario no existe SHALL responder `401 UNAUTHENTICATED`; si su empresa fue dada de baja, `401 COMPANY_INACTIVE`.
+En cada request a una ruta `authenticated`, `client` o `admin`, la API SHALL verificar en la base que el usuario de la sesión exista y que su empresa siga activa, y SHALL usar el rol y la empresa leídos de la base. Si el usuario no existe SHALL responder `401 UNAUTHENTICATED`; si su empresa fue dada de baja, `401 COMPANY_INACTIVE`.
 
 #### Scenario: Empresa dada de baja con sesión vigente
 
@@ -77,3 +78,17 @@ Una ruta `admin` SHALL responder `403` con código `FORBIDDEN` a un usuario con 
 
 - **WHEN** se llama a una ruta `admin` sin cookie de sesión
 - **THEN** la respuesta es `401` con código `UNAUTHENTICATED`
+
+### Requirement: Rutas de cliente
+
+Una ruta `client` SHALL responder `403` con código `FORBIDDEN` a un usuario con rol `admin`, y SHALL atender a un usuario con rol `client`. Sin sesión SHALL responder `401 UNAUTHENTICATED`.
+
+#### Scenario: Administrador en una ruta de cliente
+
+- **WHEN** el administrador con sesión llama a una ruta `client`
+- **THEN** la respuesta es `403` con código `FORBIDDEN`
+
+#### Scenario: Cliente en una ruta de cliente
+
+- **WHEN** un cliente con sesión llama a una ruta `client`
+- **THEN** la ruta responde normalmente
