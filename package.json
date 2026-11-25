@@ -15,7 +15,9 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "db:up": "docker compose up -d db",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @fontanella/api db:migrate",
+    "db:seed": "pnpm --filter @fontanella/api db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
