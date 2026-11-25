@@ -11,3 +11,24 @@ export class RoomNotFoundError extends Error {
     this.name = 'RoomNotFoundError';
   }
 }
+
+export class BookingNotFoundError extends Error {
+  constructor() {
+    super('The booking does not exist');
+    this.name = 'BookingNotFoundError';
+  }
+}
+
+export class BookingAlreadyCancelledError extends Error {
+  constructor() {
+    super('The booking was already cancelled');
+    this.name = 'BookingAlreadyCancelledError';
+  }
+}
+
+export class BookingAlreadyStartedError extends Error {
+  constructor() {
+    super('A booking that already started cannot be cancelled');
+    this.name = 'BookingAlreadyStartedError';
+  }
+}

@@ -11,6 +11,7 @@ import {
   DEFAULT_LOGIN_RATE_LIMIT,
   resolveActiveUser,
 } from './modules/auth/auth.routes.js';
+import { cancelBooking } from './modules/bookings/application/cancel-booking.js';
 import { createBooking } from './modules/bookings/application/create-booking.js';
 import {
   bookingRoutes,
@@ -80,12 +81,12 @@ export function buildApp(options: AppOptions) {
   });
   const clock = options.clock ?? (() => new Date());
   app.register(roomsRoutes, { prefix: '/api/v1', db: options.db, clock });
+  const bookingRepository = new KyselyBookingRepository(options.db);
   app.register(bookingRoutes, {
     prefix: '/api/v1',
-    createBooking: createBooking({
-      repository: new KyselyBookingRepository(options.db),
-      clock,
-    }),
+    createBooking: createBooking({ repository: bookingRepository, clock }),
+    cancelBooking: cancelBooking({ repository: bookingRepository, clock }),
+    companyBookings: bookingRepository,
     createRateLimit: options.bookingRateLimit ?? DEFAULT_BOOKING_RATE_LIMIT,
   });
 
