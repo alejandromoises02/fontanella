@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add demo booking history generator`
 
-- [ ] 1.1 Escribir los tests unitarios de `buildDemoHistory` sobre tres fechas de ejecución (una que cruza un cambio de mes): 12 semanas con reservas y nada desde el día de la ejecución, registros válidos según `validateBookingSchedule` salvo la regla del pasado, sin superposiciones por sala entre confirmados, bloqueo `maintenance` por instalación, autoría y cancelaciones, los cuatro patrones de empresa, franjas vacías y mismo resultado para la misma fecha; registrar el RED
-- [ ] 1.2 Implementar `seed/demo-history.ts` con el PRNG, el algoritmo y los identificadores de la historia (design, decisiones 2 a 4 y 6); verificar que los tests 1.1 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `buildDemoHistory` sobre tres fechas de ejecución (una que cruza un cambio de mes): 12 semanas con reservas y nada desde el día de la ejecución, registros válidos según `validateBookingSchedule` salvo la regla del pasado, sin superposiciones por sala entre confirmados, bloqueo `maintenance` por instalación, autoría y cancelaciones, los cuatro patrones de empresa, franjas vacías y mismo resultado para la misma fecha; registrar el RED
+- [x] 1.2 Implementar `seed/demo-history.ts` con el PRNG, el algoritmo y los identificadores de la historia (design, decisiones 2 a 4 y 6); verificar que los tests 1.1 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Persistencia y repetición
 
@@ -23,6 +23,12 @@ Commit propuesto: `feat(api): seed demo booking history`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/seed/demo-history.test.ts` (33 tests sobre tres fechas) | `Cannot find module` para `demo-history.js`: no existía el generador |
+
+## Notas de implementación
+
+- El catálogo (instalaciones, salas, empresas y usuarios) se extrajo de `demo-seed.ts` a `demo-catalog.ts` para que el generador lo use sin una importación circular; `seedDemoData` no cambió y sus tests siguen en verde.
+- Márgenes medidos con el generador sobre 120 fechas de ejecución consecutivas: Brightline cae como máximo al 27 % de sus horas previas (umbral 50 %), Atlas tiene al menos 2,6 veces las horas de la segunda empresa en las últimas 4 semanas, Driftwood cancela como mínimo el 49 % (umbral 30 %), y la historia tiene entre 1.029 y 1.049 registros.
 
 ## Workflow follow-up
 
