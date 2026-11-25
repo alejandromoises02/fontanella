@@ -12,8 +12,15 @@ export function readDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string {
   return url;
 }
 
-export function createDatabase(connectionString: string): Kysely<Database> {
-  return new Kysely<Database>({
-    dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString }) }),
-  });
+export interface DatabaseOptions {
+  onPoolError?: (error: Error) => void;
+}
+
+export function createDatabase(
+  connectionString: string,
+  { onPoolError = () => {} }: DatabaseOptions = {},
+): Kysely<Database> {
+  const pool = new pg.Pool({ connectionString });
+  pool.on('error', onPoolError);
+  return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
 }

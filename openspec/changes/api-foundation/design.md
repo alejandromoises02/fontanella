@@ -109,6 +109,10 @@ Pino con `redact: ['req.headers.cookie', 'req.headers.authorization', 'res.heade
 
 Las rutas de negocio todavía no existen, así que los escenarios de validación, error interno y body grande se prueban registrando rutas de test sobre la app construida, antes de `ready()`. Esto prueba el manejador real, no una copia. Los tests de health usan la base de Testcontainers; el caso `503` usa una conexión a un puerto cerrado.
 
+### 13. Errores del pool de conexiones
+
+`pg.Pool` emite el evento `error` cuando la base cierra una conexión inactiva (por ejemplo, al reiniciarse). Sin un listener, Node detiene el proceso. `createDatabase(url, { onPoolError })` registra el listener; `server.ts` lo usa para registrar un `warn` en el log. El pool descarta la conexión rota y abre una nueva en la siguiente consulta. Se detectó en la verificación manual de la tarea 2.3.
+
 ## Risks / Trade-offs
 
 - [`packages/shared` sin build] → Ver decisión 2; se resuelve en el change 20.
