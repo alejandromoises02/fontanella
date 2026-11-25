@@ -14,9 +14,9 @@ Commit propuesto: `feat(api): add client booking cancellation use case`
 
 Commit propuesto: `feat(api): add company scoped booking queries`
 
-- [ ] 2.1 Escribir los tests de integración de `findForCompany`, `listForCompany` (solo la empresa, sin bloqueos, orden, filtros, paginación y total) y `cancelForCompany` (cancela, no cancela de otra empresa, no cancela iniciada, dos cancelaciones simultáneas → una), incluyendo `cancelledBy` `admin` y `company`, y registrar el RED
-- [ ] 2.2 Implementar los tres métodos en `KyselyBookingRepository` (design, decisiones 1, 3, 4 y 5); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de integración de `findForCompany`, `listForCompany` (solo la empresa, sin bloqueos, orden, filtros, paginación y total) y `cancelForCompany` (cancela, no cancela de otra empresa, no cancela iniciada, dos cancelaciones simultáneas → una), incluyendo `cancelledBy` `admin` y `company`, y registrar el RED
+- [x] 2.2 Implementar los tres métodos en `KyselyBookingRepository` (design, decisiones 1, 3, 4 y 5); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoints de reservas del cliente
 
@@ -32,6 +32,7 @@ Commit propuesto: `feat(api): add client booking endpoints`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/bookings/domain/cancellation.test.ts`, `test/bookings/application/cancel-booking.test.ts` (9 tests) | `Cannot find module` para `cancellation.js` y `cancel-booking.js`: no existían |
+| 2.1 | `test/bookings/infrastructure/company-booking-queries.test.ts` (8 tests) | `repository.findForCompany` / `listForCompany` / `cancelForCompany is not a function`: el adaptador no implementaba el puerto nuevo |
 
 ## Notas de implementación
 
