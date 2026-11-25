@@ -1,0 +1,35 @@
+# Tasks
+
+Cada grupo es un commit. Por cada escenario se registra el RED observado (test y motivo del fallo) antes de implementar.
+
+## 1. Login de demostración con cookie de sesión
+
+Commit propuesto: `feat(api): add demo login with signed session cookie`
+
+- [ ] 1.1 Instalar `@fastify/jwt` y `@fastify/cookie` en `apps/api` en versiones verificadas en npm; verificar con `pnpm install` y `pnpm typecheck`
+- [ ] 1.2 Agregar `buildTestApp(overrides)` en `test/http/app.ts` y migrar a él los tests HTTP existentes, sin cambiar sus aserciones (design, decisión 9); verificar que la suite sigue en verde
+- [ ] 1.3 Escribir los tests de `readConfig` para `JWT_SECRET` (ausente, corto) y `AUTH_MODE` (por defecto `disabled`, `demo`), ajustando el test de valores por defecto al nuevo requisito, y registrar el RED
+- [ ] 1.4 Escribir los tests de `demo-login` (usuarios del seed, empresa dada de baja, login de un cliente con cookie, usuario inexistente, empresa dada de baja, campo adicional, límite de intentos, `AUTH_MODE` distinto de `demo` en ambas rutas) y de "Cookie de sesión segura" en `test/http/auth-login.test.ts`, y registrar el RED
+- [ ] 1.5 Implementar `UNAUTHENTICATED`, `COMPANY_INACTIVE` y `sessionUserSchema` en `packages/shared`; `jwtSecret` y `authMode` en `readConfig`; `AppError` en el manejador central; registro de cookie y JWT con extracción solo desde la cookie; y `demo-users` y `login` con registro condicional y rate limit propio (design, decisiones 1, 2, 4 a 8); verificar que los tests 1.3 y 1.4 pasan (GREEN)
+- [ ] 1.6 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 2. Sesión actual, logout y verificación del token
+
+Commit propuesto: `feat(api): add current session and logout endpoints`
+
+- [ ] 2.1 Escribir los tests de `session` (sesión válida, sin sesión, empresa dada de baja después del login, firma inválida, token vencido, `alg: none`, token en `Authorization`, logout, logout sin sesión) en `test/http/auth-session.test.ts` y registrar el RED
+- [ ] 2.2 Implementar `authenticate`, la traducción de errores `FST_JWT_*` a `401 UNAUTHENTICATED`, y las rutas `me` y `logout` (design, decisiones 3, 4 y 7); verificar que los tests 2.1 pasan (GREEN)
+- [ ] 2.3 Verificar con `pnpm dev:api` y `curl` contra la base local con el seed: `GET /auth/demo-users`, `POST /auth/login` guardando la cookie, `GET /auth/me` con la cookie (`200`) y sin ella (`401`), y `POST /auth/logout`
+- [ ] 2.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## Registro de RED observado
+
+| Tarea | Test | Motivo del fallo |
+|---|---|---|
+
+## Workflow follow-up
+
+- Antes de la tarea 2.3, el desarrollador agrega `JWT_SECRET` (aleatorio, por ejemplo con `openssl rand -base64 48`) y `AUTH_MODE=demo` a `.env`, y ambas variables con un valor de ejemplo a `.env.example` (el agente no lee archivos `.env*`).
+- Actualizar en `docs/decisions.md` D17 (`AUTH_MODE` por defecto `disabled`, login con usuario inexistente → `401 UNAUTHENTICATED`, token solo desde la cookie).
+- Actualizar `docs/ai-usage.md` con lo delegado y corregido en este change.
+- Archivar el change con `/opsx:archive` tras la revisión del desarrollador.
