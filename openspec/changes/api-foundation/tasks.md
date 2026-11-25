@@ -25,11 +25,11 @@ Commit propuesto: `feat(api): add health endpoint and server entrypoint`
 
 Commit propuesto: `feat(api): add security headers, rate limiting and openapi docs`
 
-- [ ] 3.1 Escribir los tests de "Headers de seguridad" y "Límite de solicitudes por cliente" (`api-protection`, con un límite pequeño inyectado) y de `api-documentation` (especificación con `/api/v1/health` y sus respuestas, página HTML en `/api/docs`) y registrar el RED
-- [ ] 3.2 Instalar `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/swagger` y `@fastify/swagger-ui` en versiones verificadas en npm
-- [ ] 3.3 Implementar `shared/http/security.ts` y `shared/http/docs.ts`, con el `errorResponseBuilder` del rate limit en el formato único (design, decisión 8); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.4 Verificar en el navegador que `http://127.0.0.1:3000/api/docs` carga la interfaz sin errores de CSP en la consola
-- [ ] 3.5 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests de "Headers de seguridad" y "Límite de solicitudes por cliente" (`api-protection`, con un límite pequeño inyectado) y de `api-documentation` (especificación con `/api/v1/health` y sus respuestas, página HTML en `/api/docs`) y registrar el RED
+- [x] 3.2 Instalar `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/swagger` y `@fastify/swagger-ui` en versiones verificadas en npm
+- [x] 3.3 Implementar `shared/http/security.ts` y `shared/http/docs.ts`, con el rate limit traducido al formato único por el manejador central (design, decisión 8); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.4 Verificar en el navegador que `http://127.0.0.1:3000/api/docs` carga la interfaz sin errores de CSP en la consola
+- [x] 3.5 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -40,6 +40,9 @@ Commit propuesto: `feat(api): add security headers, rate limiting and openapi do
 | 2.1 | `test/config.test.ts`, `test/http/logging.test.ts` | `Cannot find module`: no existían `readConfig` ni `createLoggerOptions` |
 | 2.3 | Verificación manual con `pnpm db:down` | El servidor se detuvo con `Unhandled 'error' event` (`terminating connection due to administrator command`): `pg.Pool` emite `error` en las conexiones inactivas y nadie lo escuchaba. El test de health con un puerto cerrado no lo detectaba porque nunca había una conexión abierta |
 | 2.3.1 | `test/database-pool.test.ts` | Reproduce el caso anterior: `Unhandled Errors: terminating connection due to administrator command` |
+| 3.4 | Verificación en el navegador | Consola: `Applying inline style violates the following Content Security Policy directive 'style-src 'self' https:'` desde `swagger-ui-bundle.js` |
+| 3.4 | `test/http/docs.test.ts` ("allows inline styles only on the documentation page") | Sin `'unsafe-inline'` en la CSP de `/api/docs`. Después del arreglo falló de nuevo por dos motivos: el test usaba `/api/docs/json` (otra ruta de la documentación) como ejemplo de ruta de la API, y se corrigió el test; y la CSP por defecto de helmet ya permitía estilos inline en la API, y se corrigió el código con `style-src 'self'` |
+| 3.1 | `test/http/security.test.ts`, `test/http/docs.test.ts` (4 de 5 tests) | Sin `content-security-policy`, sin `429` al superar el límite y `404` en `/api/docs` y `/api/docs/json`. El test "dentro del límite" pasaba desde el inicio y protege contra un límite demasiado estricto |
 
 ## Notas de implementación
 

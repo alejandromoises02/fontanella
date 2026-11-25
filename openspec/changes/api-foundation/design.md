@@ -89,8 +89,9 @@ Un solo `setErrorHandler` resuelve, en orden:
 ### 8. Protección del servicio
 
 - `bodyLimit: 102400` en la instancia de Fastify.
-- `@fastify/helmet` global con la CSP por defecto. `@fastify/swagger-ui` se registra con `staticCSP: true`, que publica una CSP propia con los hashes de sus recursos; se verifica en la tarea 3.4 que la interfaz carga en el navegador con ambas.
-- `@fastify/rate-limit` global, clave por IP, `max` y `timeWindow` desde la configuración (por defecto 100 por minuto), con `errorResponseBuilder` que produce el formato único. Los changes 4 y 7 agregan límites por ruta.
+- `@fastify/helmet` global con la CSP por defecto, salvo `style-src 'self'`: el valor por defecto de helmet permite estilos inline (`'unsafe-inline'`), que una API JSON no necesita. `@fastify/swagger-ui` se registra con `staticCSP: true`, que reemplaza la CSP en sus rutas, y `transformStaticCSP` agrega `'unsafe-inline'` a su `style-src`, porque el bundle de Swagger UI aplica estilos inline (detectado en la verificación en el navegador, tarea 3.4). La relajación queda acotada a `/api/docs`.
+- `@fastify/rate-limit` global, clave por IP, `max` y `timeWindow` desde la configuración (por defecto 100 por minuto). Al superar el límite, el plugin agrega `retry-after` y lanza un error con `statusCode: 429`, que el manejador central traduce a `RATE_LIMITED`; no hace falta un `errorResponseBuilder` propio. Los changes 4 y 7 agregan límites por ruta.
+- Los plugins se registran sobre la instancia raíz (no dentro de un `register` propio), porque un contexto encapsulado limitaría sus hooks a ese contexto y no alcanzarían a las rutas.
 - `x-powered-by`: Fastify no lo envía; el test lo confirma.
 
 ### 9. Logs
@@ -116,7 +117,7 @@ Las rutas de negocio todavía no existen, así que los escenarios de validación
 ## Risks / Trade-offs
 
 - [`packages/shared` sin build] → Ver decisión 2; se resuelve en el change 20.
-- [CSP de helmet frente a la interfaz de Swagger] → Verificación manual en la tarea 3.4; si choca, se desactiva la CSP de helmet solo en `/api/docs` y se documenta.
+- [Estilos inline permitidos en `/api/docs`] → Acotado a la documentación; un estilo inline no ejecuta código y la API mantiene `style-src 'self'`.
 - [Rate limit en memoria por instancia] → Suficiente con una sola instancia; con varias haría falta Redis.
 - [Rate limit por IP detrás de Nginx] → Sin `trustProxy`, todas las solicitudes compartirían la IP del proxy. Se configura en el change 20.
 

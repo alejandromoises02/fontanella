@@ -48,6 +48,10 @@ export function registerErrorHandling(app: FastifyInstance): void {
       return sendError(reply, 413, ERROR_CODES.PAYLOAD_TOO_LARGE, 'Request body is too large');
     }
 
+    if (error.statusCode === 429) {
+      return sendError(reply, 429, ERROR_CODES.RATE_LIMITED, 'Too many requests');
+    }
+
     request.log.error({ err: error }, 'Unhandled error');
     return sendError(reply, 500, ERROR_CODES.INTERNAL_ERROR, 'An unexpected error occurred');
   });
