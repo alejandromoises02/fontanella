@@ -1,10 +1,10 @@
-# Spec Delta
+# catalog Specification
 
 ## Purpose
 
 Define las reglas de persistencia del catálogo del sistema: instalaciones, salas, empresas clientes y usuarios. Garantiza en la base de datos la integridad que el resto de las funcionalidades da por supuesta.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Identificadores no adivinables
 
@@ -28,6 +28,11 @@ Cada instalación SHALL tener un nombre obligatorio y único. La dirección es o
 
 - **WHEN** se inserta una instalación con nombre y sin dirección
 - **THEN** la instalación queda guardada
+
+#### Scenario: Instalación sin nombre
+
+- **WHEN** se inserta una instalación sin nombre
+- **THEN** la base rechaza la inserción
 
 #### Scenario: Nombre de instalación repetido
 
@@ -85,6 +90,11 @@ El tiempo de preparación entre reservas de una sala SHALL valer `0` por defecto
 
 El nombre de cada empresa SHALL ser obligatorio y único entre las empresas activas, sin distinguir mayúsculas de minúsculas. Una empresa dada de baja no bloquea su nombre.
 
+#### Scenario: Empresa sin nombre
+
+- **WHEN** se inserta una empresa sin nombre
+- **THEN** la base rechaza la inserción
+
 #### Scenario: Nombre repetido con otras mayúsculas
 
 - **WHEN** existe la empresa activa `Acme` y se inserta la empresa `ACME`
@@ -118,6 +128,11 @@ El rol de cada usuario SHALL ser `client` o `admin`. Su nombre SHALL ser obligat
 - **WHEN** se inserta un usuario con un rol distinto de `client` y `admin`
 - **THEN** la base rechaza la inserción
 
+#### Scenario: Usuario sin nombre
+
+- **WHEN** se inserta un usuario sin nombre
+- **THEN** la base rechaza la inserción
+
 ### Requirement: Coherencia entre rol y empresa
 
 Un usuario `client` SHALL pertenecer a una empresa existente, y un usuario `admin` SHALL NOT pertenecer a ninguna empresa.
@@ -149,4 +164,9 @@ El email de cada usuario SHALL ser obligatorio y único, sin distinguir mayúscu
 #### Scenario: Email repetido con otras mayúsculas
 
 - **WHEN** existe un usuario con email `ana@acme.com` y se inserta otro con `Ana@Acme.com`
+- **THEN** la base rechaza la inserción
+
+#### Scenario: Usuario sin email
+
+- **WHEN** se inserta un usuario sin email
 - **THEN** la base rechaza la inserción
