@@ -122,6 +122,11 @@
     color: var(--mantine-color-white);
     font-weight: 600;
   }
+
+  &[data-confirmed] {
+    opacity: 1;
+    animation: confirm 0.9s var(--ease);
+  }
 }
 
 .now {
@@ -168,6 +173,16 @@
   }
 }
 
+@keyframes confirm {
+  0% {
+    filter: brightness(1.45);
+  }
+
+  100% {
+    filter: none;
+  }
+}
+
 @keyframes draw {
   to {
     transform: scaleX(1);
@@ -186,6 +201,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cell,
+  .cell[data-confirmed],
   .now,
   .now::before {
     animation: none;

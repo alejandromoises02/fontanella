@@ -24,10 +24,16 @@ export interface SlotSelection {
 interface AvailabilityGridProps {
   availability: AvailabilityResponse;
   now: Date | null;
+  confirmed: string[];
   onSelect: (selection: SlotSelection) => void;
 }
 
-export function AvailabilityGrid({ availability, now, onSelect }: AvailabilityGridProps) {
+export function AvailabilityGrid({
+  availability,
+  now,
+  confirmed,
+  onSelect,
+}: AvailabilityGridProps) {
   const { rooms } = availability;
   const times = rooms[0]?.slots.map((slot) => formatTime(slot.startsAt)) ?? [];
   let cellIndex = 0;
@@ -72,8 +78,15 @@ export function AvailabilityGrid({ availability, now, onSelect }: AvailabilityGr
                   />
                 );
               }
+              const slotKey = `${room.id}|${room.slots[slotIndex]?.startsAt ?? ''}`;
               return (
-                <div key={room.id} className={classes.cell} data-status={status} style={style}>
+                <div
+                  key={room.id}
+                  className={classes.cell}
+                  data-status={status}
+                  data-confirmed={status === 'own' && confirmed.includes(slotKey) ? '' : undefined}
+                  style={style}
+                >
                   {label && previous !== status ? label : null}
                 </div>
               );

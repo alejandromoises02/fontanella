@@ -22,10 +22,10 @@ Commit propuesto: `feat(web): add availability grid`
 
 Commit propuesto: `feat(web): add booking form`
 
-- [ ] 3.1 Escribir los unitarios de `endOptions` (hasta el siguiente bloque no libre, tope de 8 horas, último bloque del día) y los tests de `web-booking` sobre el formulario y la confirmación (fines posibles con 30 minutos seleccionado, cerrar sin enviar, reserva exitosa con el body enviado, notificación y grilla actualizada, `409 ROOM_NOT_AVAILABLE` con mensaje y grilla actualizada, nueva consulta al recuperar el foco), y registrar el RED
-- [ ] 3.2 Implementar `endOptions`, `BookingModal`, `useCreateBooking` con la notificación de éxito, la invalidación de `['availability']` y el pulso de confirmación (design, decisiones 6 y 7); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: fondo y fotos, navegación y cierre de sesión, grilla de hoy con la línea "Ahora", cambio de fecha e instalación, reserva exitosa, reserva rechazada desde dos pestañas sobre el mismo bloque, y movimiento reducido activado en el sistema; eliminar las reservas de prueba al terminar
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los unitarios de `endOptions` (hasta el siguiente bloque no libre, tope de 8 horas, último bloque del día) y los tests de `web-booking` sobre el formulario y la confirmación (fines posibles con 30 minutos seleccionado, cerrar sin enviar, reserva exitosa con el body enviado, notificación y grilla actualizada, `409 ROOM_NOT_AVAILABLE` con mensaje y grilla actualizada, nueva consulta al recuperar el foco), y registrar el RED
+- [x] 3.2 Implementar `endOptions`, `BookingModal`, `useCreateBooking` con la notificación de éxito, la invalidación de `['availability']` y el pulso de confirmación (design, decisiones 6 y 7); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: fondo y fotos, navegación y cierre de sesión, grilla de hoy con la línea "Ahora", cambio de fecha e instalación, reserva exitosa, reserva rechazada desde dos pestañas sobre el mismo bloque, y movimiento reducido activado en el sistema; eliminar las reservas de prueba al terminar
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 4. E2E del camino de reserva
 
@@ -41,6 +41,7 @@ Commit propuesto: `test(web): add booking e2e`
 |---|---|---|
 | 1.1 | `test/layout/protected-layout.test.tsx` (3 tests), `test/booking/room-photos.test.ts` (2 tests) | `Unable to find role="navigation" and name "Secciones"` y `Unable to find role="button" and name "Cerrar sesión"`: no existía el layout; `Failed to resolve import "../../src/booking/room-photos"` |
 | 2.1 | `test/booking/time.test.ts` (6 tests), `test/booking/book-page.test.tsx` (9 tests) | `Failed to resolve import "../../src/booking/time"` y `Unable to find role="region" and name "Disponibilidad"`: no existían la página ni los helpers de fecha. Los tests de rutas, login, sesión vencida y logout fallaban porque buscaban el título provisional "Reservar"; se cambiaron a "Reservar una sala" porque la página provisional fue reemplazada (test que ya no reflejaba la pantalla) |
+| 3.1 | `test/booking/end-options.test.ts` (3 tests), `test/booking/booking-form.test.tsx` (5 tests) | `Failed to resolve import "../../src/booking/end-options"` y `Unable to find role="dialog" and name "Reservar Boardroom"`: no existían el formulario ni el cálculo de fines. **Pasó desde el inicio:** "vuelve a consultar al recuperar el foco", porque TanStack Query ya lo hace por defecto (`refetchOnWindowFocus`); queda como test que fija ese comportamiento |
 
 ## Notas de implementación
 
@@ -53,6 +54,9 @@ Commit propuesto: `test(web): add booking e2e`
 - `MSW` arranca con handlers por defecto de instalaciones y disponibilidad, porque la página de inicio del cliente ahora los consulta en todos los tests que la abren.
 - Verificado con Playwright contra la base local: hoy a las 19:52 todos los bloques en pasado y la línea "Ahora 19:52" sobre el último bloque; mañana todos libres (el seed solo tiene historial pasado), con las fotos de Boardroom, Focus y Studio.
 - Ajustes pedidos por el desarrollador al revisar la grilla: la semana del calendario empieza en domingo; el calendario tiene un botón "Cerrar calendario" además del clic afuera (se reemplazó `DatePickerInput` por un `Popover` con `DatePicker`); y se eliminó un parpadeo al cargar. El parpadeo tenía dos causas: las celdas entraban con `translateY(4px)`, que dentro de un contenedor con `overflow-x: auto` mostraba por un instante un scroll vertical y cambiaba el ancho, y la tarjeta crecía del loader a la grilla. Ahora las celdas solo animan la opacidad, la tarjeta reserva su altura final (1042 px) mientras carga y `placeholderData: keepPreviousData` mantiene la grilla al cambiar de fecha. Tests agregados: cerrar el calendario con su botón y conservar la grilla mientras carga otra fecha. Medido con Playwright: el tamaño de la tarjeta no cambia durante la carga y no aparece scroll vertical.
+- El pulso de confirmación se hizo con un destello de brillo (`filter`) y no con `scale`: escalar una celda dentro del contenedor con `overflow-x: auto` reproduciría el scroll momentáneo corregido en el grupo 2.
+- Un `401` al reservar no muestra una segunda notificación: ya lo informa el manejo global de sesión vencida.
+- Tarea 3.3 verificada con Playwright contra la base local (viernes 27): reserva de Boardroom de 10:00 a 11:00 con "Reserva confirmada" y la grilla en "Tu reserva"; dos pestañas de Brightline Studio sobre Studio a las 14:00, la segunda recibe "La sala ya está reservada en ese horario." con su referencia y su grilla pasa a mostrar "Tu reserva"; otra empresa ve ese bloque ocupado; con movimiento reducido la animación de las celdas es `none`. Las tres reservas de prueba se cancelaron al terminar (`200`).
 
 ## Workflow follow-up
 

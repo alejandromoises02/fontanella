@@ -9,7 +9,7 @@ export const ROOM = {
   lighthouse: '20000000-0000-4000-8000-000000000005',
 } as const;
 
-const downtown: Facility = {
+export const downtown: Facility = {
   id: '10000000-0000-4000-8000-000000000001',
   name: 'Downtown',
   address: '1200 Main Street',

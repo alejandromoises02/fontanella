@@ -11,13 +11,16 @@ import {
   Text,
   Title,
 } from '@mantine/core';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { getErrorMessage } from '../errors/get-error-message';
-import { AvailabilityGrid } from './availability-grid';
+import { AvailabilityGrid, type SlotSelection } from './availability-grid';
+import { BookingModal } from './booking-modal';
 import { DateField } from './date-field';
 import classes from './book-page.module.css';
 import { initialBookingDate, todayInArgentina } from './time';
 import { useAvailability, useFacilities } from './use-availability';
+import { useCreateBooking } from './use-create-booking';
 import { useNow } from './use-now';
 
 export function BookPage() {
@@ -29,6 +32,26 @@ export function BookPage() {
   const facilities = useFacilities();
   const facilityId = searchParams.get('facility') ?? facilities.data?.[0]?.id;
   const availability = useAvailability(facilityId, date);
+  const createBooking = useCreateBooking();
+  const [selection, setSelection] = useState<SlotSelection | null>(null);
+  const [confirmed, setConfirmed] = useState<string[]>([]);
+
+  const confirmBooking = ({ startsAt, endsAt }: { startsAt: string; endsAt: string }) => {
+    if (!selection) {
+      return;
+    }
+    const { room, slotIndex } = selection;
+    createBooking.mutate(
+      { roomId: room.id, roomName: room.name, startsAt, endsAt },
+      {
+        onSuccess: () => {
+          const slots = room.slots.slice(slotIndex).filter((slot) => slot.startsAt < endsAt);
+          setConfirmed(slots.map((slot) => `${room.id}|${slot.startsAt}`));
+        },
+        onSettled: () => setSelection(null),
+      },
+    );
+  };
 
   const updateSearch = (key: 'date' | 'facility', value: string | null) => {
     if (!value) {
@@ -84,7 +107,8 @@ export function BookPage() {
           <AvailabilityGrid
             availability={availability.data}
             now={date === today ? now : null}
-            onSelect={() => undefined}
+            confirmed={confirmed}
+            onSelect={setSelection}
           />
         ) : (
           <Center py="xl">
@@ -92,6 +116,17 @@ export function BookPage() {
           </Center>
         )}
       </Paper>
+
+      {selection && (
+        <BookingModal
+          key={`${selection.room.id}|${selection.slotIndex}`}
+          selection={selection}
+          date={date}
+          submitting={createBooking.isPending}
+          onClose={() => setSelection(null)}
+          onConfirm={confirmBooking}
+        />
+      )}
     </Container>
   );
 }
