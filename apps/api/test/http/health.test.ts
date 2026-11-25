@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildApp } from '../../src/app.js';
 import { createDatabase } from '../../src/shared/database/connection.js';
 import { useTestDatabase } from '../database.js';
+import { buildTestApp } from './app.js';
 
 const UNREACHABLE_DATABASE_URL = 'postgres://user:pass@127.0.0.1:1/unreachable';
 
@@ -16,7 +16,7 @@ describe('service health', () => {
   });
 
   it('reports the service and database as healthy', async () => {
-    app = buildApp({ db: getDb() });
+    app = buildTestApp({ db: getDb() });
 
     const response = await app.inject({ method: 'GET', url: '/api/v1/health' });
 
@@ -26,7 +26,7 @@ describe('service health', () => {
 
   it('reports an unavailable database without the connection error', async () => {
     const db = createDatabase(UNREACHABLE_DATABASE_URL);
-    app = buildApp({ db });
+    app = buildTestApp({ db });
 
     try {
       const response = await app.inject({ method: 'GET', url: '/api/v1/health' });

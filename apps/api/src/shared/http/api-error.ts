@@ -1,6 +1,17 @@
 import type { ErrorCode, ErrorResponse } from '@fontanella/shared';
 import type { FastifyReply } from 'fastify';
 
+export class AppError extends Error {
+  constructor(
+    readonly statusCode: number,
+    readonly code: ErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AppError';
+  }
+}
+
 export function buildErrorBody(
   requestId: string,
   code: ErrorCode,

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildApp } from '../../src/app.js';
 import { useTestDatabase } from '../database.js';
+import { buildTestApp } from './app.js';
 
 describe('api protection', () => {
   const getDb = useTestDatabase();
@@ -13,7 +13,7 @@ describe('api protection', () => {
   });
 
   it('sends security headers', async () => {
-    app = buildApp({ db: getDb() });
+    app = buildTestApp({ db: getDb() });
 
     const response = await app.inject({ method: 'GET', url: '/api/v1/health' });
 
@@ -24,7 +24,7 @@ describe('api protection', () => {
   });
 
   it('serves requests within the rate limit', async () => {
-    app = buildApp({ db: getDb(), rateLimit: { max: 2, timeWindow: 60_000 } });
+    app = buildTestApp({ db: getDb(), rateLimit: { max: 2, timeWindow: 60_000 } });
 
     const responses = [
       await app.inject({ method: 'GET', url: '/api/v1/health' }),
@@ -35,7 +35,7 @@ describe('api protection', () => {
   });
 
   it('rejects requests over the rate limit with the unified error', async () => {
-    app = buildApp({ db: getDb(), rateLimit: { max: 2, timeWindow: 60_000 } });
+    app = buildTestApp({ db: getDb(), rateLimit: { max: 2, timeWindow: 60_000 } });
     await app.inject({ method: 'GET', url: '/api/v1/health' });
     await app.inject({ method: 'GET', url: '/api/v1/health' });
 

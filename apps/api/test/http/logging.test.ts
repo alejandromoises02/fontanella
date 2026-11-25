@@ -1,13 +1,11 @@
 import { Writable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildApp } from '../../src/app.js';
-import { createDatabase } from '../../src/shared/database/connection.js';
 import { createLoggerOptions } from '../../src/shared/http/logger.js';
+import { buildTestApp } from './app.js';
 
 describe('request logs', () => {
   let app: FastifyInstance | undefined;
-  const db = createDatabase('postgres://user:pass@127.0.0.1:1/unused');
 
   afterEach(async () => {
     await app?.close();
@@ -22,7 +20,7 @@ describe('request logs', () => {
         callback();
       },
     });
-    app = buildApp({ db, logger: { ...createLoggerOptions('info'), stream } });
+    app = buildTestApp({ logger: { ...createLoggerOptions('info'), stream } });
     app.get('/test/cookie', async (_request, reply) =>
       reply.header('set-cookie', 'session=response-token').send({ ok: true }),
     );
