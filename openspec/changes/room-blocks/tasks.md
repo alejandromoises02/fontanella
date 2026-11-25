@@ -14,9 +14,9 @@ Commit propuesto: `feat(api): add room block creation use case`
 
 Commit propuesto: `feat(api): persist room blocks`
 
-- [ ] 2.1 Escribir los tests de integración de `createBlock` (inserta con `type` `block` y sin empresa y devuelve el detalle, sala inexistente → `RoomNotFoundError`, sobre una reserva → `RoomNotAvailableError`, una reserva sobre el bloqueo → `RoomNotAvailableError`, buffer de la sala aplicado, bloqueo cancelado libera el horario, un bloqueo y N reservas simultáneas → exactamente uno se crea), y registrar el RED
-- [ ] 2.2 Implementar `createBlock` en `KyselyBookingRepository` reutilizando `toDomainError` y `findById` (design, decisiones 2 y 3); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de integración de `createBlock` (inserta con `type` `block` y sin empresa y devuelve el detalle, sala inexistente → `RoomNotFoundError`, sobre una reserva → `RoomNotAvailableError`, una reserva sobre el bloqueo → `RoomNotAvailableError`, buffer de la sala aplicado, bloqueo cancelado libera el horario, un bloqueo y N reservas simultáneas → exactamente uno se crea), y registrar el RED
+- [x] 2.2 Implementar `createBlock` en `KyselyBookingRepository` reutilizando `toDomainError` y `findById` (design, decisiones 2 y 3); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoint de bloqueos
 
@@ -32,6 +32,7 @@ Commit propuesto: `feat(api): add admin room block endpoint`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/bookings/domain/booking-rules.test.ts` (custom maximum duration), `test/bookings/application/create-room-block.test.ts` | `expected 'INVALID_DURATION' to be undefined` para 08:00 a 20:00 y el mensaje seguía diciendo 8 horas; `Cannot find module` para `create-room-block.js`. Los tests de "más de 12 horas" y "mantiene las demás reglas" pasaban desde el inicio porque fijan comportamiento ya compartido con las reservas |
+| 2.1 | `test/bookings/infrastructure/room-block-repository.test.ts` (7 tests) | `repository.createBlock is not a function`: el adaptador no implementaba `RoomBlockRepository` |
 
 ## Notas de implementación
 
