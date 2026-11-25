@@ -1,0 +1,39 @@
+# Tasks
+
+Cada grupo es un commit. Por cada escenario se registra el RED observado (test y motivo del fallo) antes de implementar.
+
+## 1. Regla y caso de uso de cancelación
+
+Commit propuesto: `feat(api): add client booking cancellation use case`
+
+- [ ] 1.1 Escribir los tests unitarios de `assertCancellable` (ya cancelada, ya iniciada, inicio igual a ahora, cancelable) y de `cancelBooking` con un repositorio en memoria (reserva inexistente o de otra empresa → no encontrada, cancelación exitosa, actualización sin filas por carrera → motivo real), y registrar el RED
+- [ ] 1.2 Implementar `BookingDetail`, los errores `BookingNotFoundError`, `BookingAlreadyCancelledError` y `BookingAlreadyStartedError`, `assertCancellable`, los métodos nuevos del puerto y `cancelBooking` (design, decisiones 1 a 3); verificar que los tests 1.1 y los existentes del módulo pasan (GREEN)
+- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 2. Consultas y cancelación en el repositorio
+
+Commit propuesto: `feat(api): add company scoped booking queries`
+
+- [ ] 2.1 Escribir los tests de integración de `findForCompany`, `listForCompany` (solo la empresa, sin bloqueos, orden, filtros, paginación y total) y `cancelForCompany` (cancela, no cancela de otra empresa, no cancela iniciada, dos cancelaciones simultáneas → una), incluyendo `cancelledBy` `admin` y `company`, y registrar el RED
+- [ ] 2.2 Implementar los tres métodos en `KyselyBookingRepository` (design, decisiones 1, 3, 4 y 5); verificar que los tests 2.1 pasan (GREEN)
+- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 3. Endpoints de reservas del cliente
+
+Commit propuesto: `feat(api): add client booking endpoints`
+
+- [ ] 3.1 Escribir los tests HTTP de `client-bookings` (listado aislado, filtros, paginación, parámetros inválidos, detalle propio y ajeno, cancelada por la administración, cancelación exitosa y sala liberada, cancelar ajena, ya cancelada, ya iniciada, doble cancelación simultánea, administrador `403`) y la expectativa de las tres rutas como `client` en el test de niveles, y registrar el RED
+- [ ] 3.2 Implementar los códigos en `packages/shared`, `bookingDetailSchema`, `bookingListSchema` y `listBookingsQuerySchema`, la traducción de los errores nuevos y las tres rutas (design, decisiones 5 a 7); verificar que los tests 3.1 pasan (GREEN)
+- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: reservar, listar, ver el detalle, cancelar, volver a cancelar (`409`) y reservar de nuevo el mismo horario (`201`); eliminar las reservas de prueba al terminar
+- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## Registro de RED observado
+
+| Tarea | Test | Motivo del fallo |
+|---|---|---|
+
+## Workflow follow-up
+
+- Actualizar en `docs/decisions.md` D11 (cancelación atómica con actualización condicional; inicio igual a ahora cuenta como iniciada) y D17 (paginación y rango máximo de 366 días del listado; `cancelledBy` `company` o `admin`).
+- Actualizar `docs/ai-usage.md` con lo delegado y corregido en este change.
+- Archivar el change con `/opsx:archive` tras la revisión del desarrollador.
