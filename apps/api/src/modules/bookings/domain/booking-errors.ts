@@ -39,3 +39,10 @@ export class CancellationReasonRequiredError extends Error {
     this.name = 'CancellationReasonRequiredError';
   }
 }
+
+export class CompanyInactiveError extends Error {
+  constructor() {
+    super('The company is no longer active');
+    this.name = 'CompanyInactiveError';
+  }
+}

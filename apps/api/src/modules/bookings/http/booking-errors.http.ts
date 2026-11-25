@@ -6,6 +6,7 @@ import {
   BookingNotFoundError,
   RoomNotAvailableError,
   CancellationReasonRequiredError,
+  CompanyInactiveError,
   RoomNotFoundError,
 } from '../domain/booking-errors.js';
 import { BookingRuleError } from '../domain/booking-rule-error.js';
@@ -28,6 +29,9 @@ export function toHttpError(error: unknown): unknown {
   }
   if (error instanceof BookingAlreadyStartedError) {
     return new AppError(422, ERROR_CODES.BOOKING_ALREADY_STARTED, error.message);
+  }
+  if (error instanceof CompanyInactiveError) {
+    return new AppError(401, ERROR_CODES.COMPANY_INACTIVE, error.message);
   }
   if (error instanceof CancellationReasonRequiredError) {
     return new AppError(400, ERROR_CODES.CANCELLATION_REASON_REQUIRED, error.message);
