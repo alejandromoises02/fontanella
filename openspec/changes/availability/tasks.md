@@ -1,0 +1,39 @@
+# Tasks
+
+Cada grupo es un commit. Por cada escenario se registra el RED observado (test y motivo del fallo) antes de implementar.
+
+## 1. Instalaciones y salas
+
+Commit propuesto: `feat(api): add facilities endpoint`
+
+- [ ] 1.1 Escribir los tests HTTP de "Instalaciones y salas" (catálogo del seed, sin sesión) y la expectativa de `GET /api/v1/facilities` como `authenticated` en el test de niveles declarados, y registrar el RED
+- [ ] 1.2 Implementar `facilitiesResponseSchema` en `packages/shared`, `findFacilitiesWithRooms` y la ruta `GET /facilities` en `modules/rooms` (design, decisiones 1, 6 y 7); verificar que los tests 1.1 pasan (GREEN)
+- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 2. Cálculo de la grilla
+
+Commit propuesto: `feat(api): add availability grid calculation`
+
+- [ ] 2.1 Escribir los tests unitarios de `localTimeToInstant` y de `buildAvailabilityGrid` (24 bloques de 08:00 a 19:30, reserva propia, de otra empresa, bloqueo, tiempo de preparación, bloques ya iniciados, administrador sin empresa) y de `validateAvailabilityDate` (fin de semana, día pasado, día 91), y registrar el RED
+- [ ] 2.2 Implementar `localTimeToInstant` y `addLocalDays` en `local-time.ts` (reutilizada por `booking-rules`), `buildAvailabilityGrid`, `validateAvailabilityDate` y el código `FACILITY_NOT_FOUND` (design, decisiones 3 a 5 y 7); verificar que los tests 2.1 y los de `booking-rules` pasan (GREEN)
+- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 3. Endpoint de disponibilidad
+
+Commit propuesto: `feat(api): add daily availability endpoint`
+
+- [ ] 3.1 Escribir los tests HTTP de "Grilla del día", "Estado de cada bloque" (propia, ajena, bloqueo, cancelada), "Sin datos de otras empresas", "Fechas consultables" e "Instalación inexistente", y la expectativa de `GET /api/v1/availability` como `authenticated`, y registrar el RED
+- [ ] 3.2 Implementar `availabilityQuerySchema` y `availabilityResponseSchema`, `findFacility`, `findDayOccupancy` y la ruta `GET /availability` (design, decisiones 2 y 6); verificar que los tests 3.1 pasan (GREEN)
+- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: login como cliente, una reserva propia, y la grilla del día muestra `own` para esa empresa y `occupied` para otra; eliminar la reserva de prueba al terminar
+- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## Registro de RED observado
+
+| Tarea | Test | Motivo del fallo |
+|---|---|---|
+
+## Workflow follow-up
+
+- Actualizar en `docs/decisions.md` D17 (estado `past`, tiempo de preparación como `occupied`, fechas consultables, `GET /facilities` implementado en el change 8) y D11 (código `FACILITY_NOT_FOUND`).
+- Actualizar `docs/ai-usage.md` con lo delegado y corregido en este change.
+- Archivar el change con `/opsx:archive` tras la revisión del desarrollador.
