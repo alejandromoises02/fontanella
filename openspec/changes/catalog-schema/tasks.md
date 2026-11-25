@@ -16,12 +16,12 @@ Commit propuesto: `build(api): scaffold api package with kysely and testcontaine
 
 Commit propuesto: `feat(api): add catalog schema migration`
 
-- [ ] 2.1 Escribir los tests de integración de identificadores y fechas de creación (spec `catalog`, requisito "Identificadores no adivinables") y registrar el RED
-- [ ] 2.2 Escribir los tests de `facilities` y `rooms` (nombre único de instalación, sala con instalación existente, nombre único por instalación, capacidad positiva, tiempo de preparación) y registrar el RED
-- [ ] 2.3 Escribir los tests de `companies` (nombre único entre activas sin distinguir mayúsculas, baja lógica) y registrar el RED
-- [ ] 2.4 Escribir los tests de `users` (rol válido, coherencia rol–empresa, email único sin distinguir mayúsculas) y registrar el RED
-- [ ] 2.5 Crear `migrations/0001_catalog.sql` con las cuatro tablas, checks e índices de D16 y del design (decisión 3), y la interfaz `Database` en `schema.ts`; verificar que los tests 2.1 a 2.4 pasan (GREEN)
-- [ ] 2.6 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde, y `pnpm db:migrate` contra la base local
+- [x] 2.1 Escribir los tests de integración de identificadores y fechas de creación (spec `catalog`, requisito "Identificadores no adivinables") y registrar el RED
+- [x] 2.2 Escribir los tests de `facilities` y `rooms` (nombre único de instalación, sala con instalación existente, nombre único por instalación, capacidad positiva, tiempo de preparación) y registrar el RED
+- [x] 2.3 Escribir los tests de `companies` (nombre único entre activas sin distinguir mayúsculas, baja lógica) y registrar el RED
+- [x] 2.4 Escribir los tests de `users` (rol válido, coherencia rol–empresa, email único sin distinguir mayúsculas) y registrar el RED
+- [x] 2.5 Crear `migrations/0001_catalog.sql` con las cuatro tablas, checks e índices de D16 y del design (decisión 3), y la interfaz `Database` en `schema.ts`; verificar que los tests 2.1 a 2.4 pasan (GREEN)
+- [x] 2.6 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde, y `pnpm db:migrate` contra la base local
 
 ## 3. Seed base
 
@@ -38,6 +38,10 @@ Commit propuesto: `feat(api): add idempotent demo seed`
 |---|---|---|
 | 1.2 | `test/connection.test.ts` | `Cannot find module '../src/shared/database/connection.js'`: no existía `readDatabaseUrl` |
 | 1.3 | `test/harness.test.ts` | `Cannot find module './database.js'`: no existía el harness (`useTestDatabase`, `globalSetup`) |
+| 2.1 | `test/catalog/identity.test.ts` | `relation "facilities" does not exist`: no existía la migración del catálogo |
+| 2.2 | `test/catalog/facilities-and-rooms.test.ts` | `relation "facilities"` / `"rooms" does not exist`: se esperaban los códigos `23502`, `23503`, `23505` y `23514` con el nombre de cada constraint |
+| 2.3 | `test/catalog/companies.test.ts` | `relation "companies" does not exist` |
+| 2.4 | `test/catalog/users.test.ts` | `relation "users" does not exist`: se esperaban `users_role_check`, `users_role_company_check`, `users_company_id_fkey` y `users_email_key` |
 
 ## Workflow follow-up
 
