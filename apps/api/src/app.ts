@@ -14,6 +14,7 @@ import {
 import { cancelBookingAsAdmin } from './modules/bookings/application/cancel-booking-as-admin.js';
 import { cancelBooking } from './modules/bookings/application/cancel-booking.js';
 import { createBooking } from './modules/bookings/application/create-booking.js';
+import { createRoomBlock } from './modules/bookings/application/create-room-block.js';
 import {
   bookingRoutes,
   DEFAULT_BOOKING_RATE_LIMIT,
@@ -95,6 +96,7 @@ export function buildApp(options: AppOptions) {
     prefix: '/api/v1/admin',
     adminBookings: bookingRepository,
     cancelBookingAsAdmin: cancelBookingAsAdmin({ repository: bookingRepository, clock }),
+    createRoomBlock: createRoomBlock({ repository: bookingRepository, clock }),
   });
 
   return app;

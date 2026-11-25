@@ -138,4 +138,55 @@ describe('booking schedule rules', () => {
       expect(violation(local(TUESDAY, '07:15'), local(TUESDAY, '07:45'))).toBe('INVALID_TIME_SLOT');
     });
   });
+
+  describe('custom maximum duration', () => {
+    const fullDay = { maxDurationMinutes: 720 };
+
+    function blockViolation(startsAt: Date, endsAt: Date, now = NOW): string | undefined {
+      try {
+        validateBookingSchedule({ startsAt, endsAt }, now, fullDay);
+        return undefined;
+      } catch (error) {
+        if (error instanceof BookingRuleError) {
+          return error.code;
+        }
+        throw error;
+      }
+    }
+
+    it('accepts a full business day', () => {
+      expect(blockViolation(local(TUESDAY, '08:00'), local(TUESDAY, '20:00'))).toBeUndefined();
+    });
+
+    it('rejects more than 12 hours before checking business hours', () => {
+      expect(blockViolation(local(TUESDAY, '07:30'), local(TUESDAY, '20:00'))).toBe(
+        'INVALID_DURATION',
+      );
+    });
+
+    it('keeps the other rules', () => {
+      expect(blockViolation(local(TUESDAY, '10:15'), local(TUESDAY, '11:00'))).toBe(
+        'INVALID_TIME_SLOT',
+      );
+      expect(blockViolation(local('2026-12-05', '10:00'), local('2026-12-05', '11:00'))).toBe(
+        'OUTSIDE_BUSINESS_HOURS',
+      );
+      expect(
+        blockViolation(local(TUESDAY, '10:00'), local(TUESDAY, '11:00'), local(TUESDAY, '10:10')),
+      ).toBe('BOOKING_IN_PAST');
+      expect(blockViolation(local('2027-03-03', '10:00'), local('2027-03-03', '11:00'))).toBe(
+        'BOOKING_TOO_FAR_AHEAD',
+      );
+    });
+
+    it('states the maximum in the duration message', () => {
+      expect(() =>
+        validateBookingSchedule(
+          { startsAt: local(TUESDAY, '07:30'), endsAt: local(TUESDAY, '20:00') },
+          NOW,
+          fullDay,
+        ),
+      ).toThrow('12 hours');
+    });
+  });
 });

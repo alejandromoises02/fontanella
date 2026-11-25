@@ -3,7 +3,7 @@ import { addLocalDays, toLocalParts } from './local-time.js';
 
 const SLOT_MS = 30 * 60 * 1000;
 const MIN_DURATION_MS = 30 * 60 * 1000;
-const MAX_DURATION_MS = 8 * 60 * 60 * 1000;
+const DEFAULT_MAX_DURATION_MINUTES = 8 * 60;
 const OPENING_MINUTES = 8 * 60;
 const CLOSING_MINUTES = 20 * 60;
 const MAX_DAYS_AHEAD = 90;
@@ -17,7 +17,15 @@ function isSlotAligned(instant: Date): boolean {
   return instant.getTime() % SLOT_MS === 0;
 }
 
-export function validateBookingSchedule(schedule: BookingSchedule, now: Date): void {
+export interface ScheduleOptions {
+  maxDurationMinutes?: number;
+}
+
+export function validateBookingSchedule(
+  schedule: BookingSchedule,
+  now: Date,
+  { maxDurationMinutes = DEFAULT_MAX_DURATION_MINUTES }: ScheduleOptions = {},
+): void {
   const { startsAt, endsAt } = schedule;
 
   if (!isSlotAligned(startsAt) || !isSlotAligned(endsAt)) {
@@ -28,10 +36,10 @@ export function validateBookingSchedule(schedule: BookingSchedule, now: Date): v
   const end = toLocalParts(endsAt);
   const duration = endsAt.getTime() - startsAt.getTime();
   const sameDay = start.date === end.date;
-  if (duration < MIN_DURATION_MS || duration > MAX_DURATION_MS || !sameDay) {
+  if (duration < MIN_DURATION_MS || duration > maxDurationMinutes * 60 * 1000 || !sameDay) {
     throw new BookingRuleError(
       'INVALID_DURATION',
-      'A booking must last between 30 minutes and 8 hours within the same day',
+      `A booking must last between 30 minutes and ${maxDurationMinutes / 60} hours within the same day`,
     );
   }
 

@@ -88,6 +88,20 @@ export type BookingListResponse = z.infer<typeof bookingListSchema>;
 
 export const BOOKING_TYPES = ['booking', 'block'] as const;
 
+export const BLOCK_TYPES = ['internal_meeting', 'maintenance', 'repair', 'other'] as const;
+
+export const MAX_BLOCK_NOTES_LENGTH = 500;
+
+export const adminCreateBlockRequestSchema = z.strictObject({
+  roomId: z.uuid(),
+  startsAt: isoDateTime,
+  endsAt: isoDateTime,
+  blockType: z.enum(BLOCK_TYPES),
+  notes: z.string().max(MAX_BLOCK_NOTES_LENGTH).optional(),
+});
+
+export type AdminCreateBlockRequest = z.infer<typeof adminCreateBlockRequestSchema>;
+
 export const adminListBookingsQuerySchema = withDateRangeChecks(
   z.strictObject({
     ...listQueryFields,
@@ -114,7 +128,7 @@ export const adminBookingSchema = z.object({
   company: namedSchema.nullable(),
   room: namedSchema,
   facility: namedSchema,
-  blockType: z.string().nullable(),
+  blockType: z.enum(BLOCK_TYPES).nullable(),
   notes: z.string().nullable(),
   startsAt: z.iso.datetime(),
   endsAt: z.iso.datetime(),

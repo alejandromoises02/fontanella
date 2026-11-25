@@ -7,12 +7,14 @@ import type {
   BookingDetail,
   BookingFilters,
   NewBooking,
+  NewRoomBlock,
 } from '../domain/booking.js';
 import { RoomNotAvailableError, RoomNotFoundError } from '../domain/booking-errors.js';
 import type {
   AdminBookingRepository,
   BookingRepository,
   CompanyBookingRepository,
+  RoomBlockRepository,
 } from '../domain/booking-repository.js';
 
 interface PostgresError {
@@ -32,7 +34,11 @@ function toDomainError(error: unknown): unknown {
 }
 
 export class KyselyBookingRepository
-  implements BookingRepository, CompanyBookingRepository, AdminBookingRepository
+  implements
+    BookingRepository,
+    CompanyBookingRepository,
+    AdminBookingRepository,
+    RoomBlockRepository
 {
   constructor(private readonly db: Kysely<Database>) {}
 
@@ -256,6 +262,31 @@ export class KyselyBookingRepository
             }
           : null,
     };
+  }
+
+  async createBlock(block: NewRoomBlock): Promise<AdminBookingDetail> {
+    const { id } = await this.db
+      .insertInto('bookings')
+      .values({
+        type: 'block',
+        room_id: block.roomId,
+        company_id: null,
+        created_by_user_id: block.createdByUserId,
+        starts_at: block.startsAt,
+        ends_at: block.endsAt,
+        block_type: block.blockType,
+        notes: block.notes,
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow()
+      .catch((error: unknown) => {
+        throw toDomainError(error);
+      });
+    const created = await this.findById(id);
+    if (!created) {
+      throw new Error('Room block could not be read after insert');
+    }
+    return created;
   }
 
   async findById(bookingId: string): Promise<AdminBookingDetail | undefined> {

@@ -1,5 +1,7 @@
 export type BookingStatus = 'confirmed' | 'cancelled';
 
+export type BlockType = 'internal_meeting' | 'maintenance' | 'repair' | 'other';
+
 export interface NewBooking {
   roomId: string;
   companyId: string;
@@ -40,7 +42,7 @@ export interface AdminBookingDetail {
   company: { id: string; name: string } | null;
   room: { id: string; name: string };
   facility: { id: string; name: string };
-  blockType: string | null;
+  blockType: BlockType | null;
   notes: string | null;
   startsAt: Date;
   endsAt: Date;
@@ -59,4 +61,13 @@ export interface AdminBookingFilters extends BookingFilters {
   roomId?: string;
   facilityId?: string;
   type?: 'booking' | 'block';
+}
+
+export interface NewRoomBlock {
+  roomId: string;
+  createdByUserId: string;
+  startsAt: Date;
+  endsAt: Date;
+  blockType: BlockType;
+  notes: string | null;
 }

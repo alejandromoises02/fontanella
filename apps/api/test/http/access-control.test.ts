@@ -111,6 +111,7 @@ describe('access control', () => {
       expect(levels.get('POST /api/v1/bookings/:id/cancel')).toBe('client');
       expect(levels.get('GET /api/v1/admin/bookings')).toBe('admin');
       expect(levels.get('POST /api/v1/admin/bookings/:id/cancel')).toBe('admin');
+      expect(levels.get('POST /api/v1/admin/blocks')).toBe('admin');
       expect(levels.get('GET /api/docs/json')).toBe('public');
     });
 
