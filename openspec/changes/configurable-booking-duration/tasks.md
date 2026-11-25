@@ -1,0 +1,39 @@
+# Tasks
+
+Cada grupo es un commit. Por cada escenario se registra el RED observado (test y motivo del fallo) antes de implementar.
+
+## 1. Regla de dominio y configuración
+
+Commit propuesto: `feat(api): make booking max duration configurable`
+
+- [ ] 1.1 Escribir los tests unitarios de `validateBookingSchedule` (30 minutos y 8 horas válidas sin máximo, 08:00 a 20:00 válida sin máximo, 4 h 30 rechazada y 4 h válida con 240, fin anterior al inicio y distinto día rechazados, bloqueo de 12 horas sigue válido) y de `readConfig` (`BOOKING_MAX_DURATION_MINUTES` ausente, `0`, `240` y `45` inválido con mensaje que la menciona), y registrar el RED
+- [ ] 1.2 Implementar la variable en `envSchema`, `bookingRules` en `Config`, el máximo opcional en `validateBookingSchedule` con su mensaje, y `maxDurationMinutes` en `createBooking` y `buildApp` (design, decisiones 1 y 2); actualizar los tests existentes que asumían 8 horas fijas explicando el motivo; verificar GREEN
+- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 2. Consulta de las reglas
+
+Commit propuesto: `feat(api): add booking rules endpoint`
+
+- [ ] 2.1 Escribir los tests HTTP de `GET /api/v1/booking-rules` (sin máximo `null`, con máximo `240`, sin sesión `401`), el de `POST /bookings` con máximo `240` y una reserva de más de 4 horas (`422 INVALID_DURATION`) y la expectativa de la ruta como `authenticated` en el test de niveles de acceso, y registrar el RED
+- [ ] 2.2 Implementar `bookingRulesResponseSchema` en `packages/shared` y la ruta (design, decisión 3); verificar GREEN y que la ruta aparece en `/api/docs`
+- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 3. Formulario de reserva
+
+Commit propuesto: `feat(web): limit booking ends with the configured max`
+
+- [ ] 3.1 Escribir los unitarios de `endOptions` (sin máximo llega a 20:00 desde las 08:00, con 240 corta en las 12:00, sigue cortando en el primer bloque no libre) y los tests del formulario (día completo sin máximo, máximo de 240) con MSW sobre `/booking-rules`, y registrar el RED
+- [ ] 3.2 Implementar `useBookingRules`, el máximo en `endOptions` y el formulario, y el nuevo texto de `INVALID_DURATION` (design, decisión 4); verificar GREEN, `pnpm e2e` en verde y, con Playwright contra la base local, una reserva de 08:00 a 20:00 (eliminarla al terminar)
+- [ ] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
+
+## Registro de RED observado
+
+| Tarea | Test | Motivo del fallo |
+|---|---|---|
+
+## Workflow follow-up
+
+- El desarrollador agrega `BOOKING_MAX_DURATION_MINUTES=0` a `.env.example` (el agente no edita archivos `.env*`).
+- Actualizar D11 en `docs/decisions.md`: la duración máxima es configurable y está desactivada por defecto, a decisión del cliente, y el mensaje de `INVALID_DURATION`.
+- Documentar la variable en el README.
+- Archivar el change después de la revisión del desarrollador.
