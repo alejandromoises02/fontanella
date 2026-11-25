@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add booking slot and duration rules`
 
-- [ ] 1.1 Escribir los tests unitarios de "Horario evaluado en hora de Argentina" (conversión a hora local), "Bloques de 30 minutos" y "Duración permitida" en `test/bookings/domain/booking-rules.test.ts`, y registrar el RED
-- [ ] 1.2 Implementar `toLocalParts`, `BookingRuleError`, los códigos `INVALID_TIME_SLOT` e `INVALID_DURATION` en `packages/shared` y las reglas de bloques y duración en `validateBookingSchedule` (design, decisiones 1 a 5 y 7); verificar que los tests 1.1 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de "Horario evaluado en hora de Argentina" (conversión a hora local), "Bloques de 30 minutos" y "Duración permitida" en `test/bookings/domain/booking-rules.test.ts`, y registrar el RED
+- [x] 1.2 Implementar `toLocalParts`, `BookingRuleError`, los códigos `INVALID_TIME_SLOT` e `INVALID_DURATION` en `packages/shared` y las reglas de bloques y duración en `validateBookingSchedule` (design, decisiones 1 a 5 y 7); verificar que los tests 1.1 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Horario de atención, pasado y anticipación
 
@@ -22,6 +22,7 @@ Commit propuesto: `feat(api): add business hours and booking window rules`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/domain/booking-rules.test.ts` (10 tests) | `Cannot find module '../../../src/modules/bookings/domain/booking-rule-error.js'`: no existía el dominio de reservas |
 
 ## Workflow follow-up
 
