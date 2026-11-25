@@ -18,11 +18,10 @@ El módulo `bookings` es hexagonal (D10): dominio con `Booking`, reglas de horar
 
 ## Decisions
 
-### 1. Puerto ampliado con empresa obligatoria
+### 1. Puerto nuevo con empresa obligatoria
 
 ```ts
-interface BookingRepository {
-  create(newBooking): Promise<Booking>;
+interface CompanyBookingRepository {
   findForCompany(companyId, bookingId): Promise<BookingDetail | undefined>;
   listForCompany(companyId, filters): Promise<{ items: BookingDetail[]; total: number }>;
   cancelForCompany(companyId, bookingId, cancelledByUserId, now): Promise<BookingDetail | undefined>;
@@ -30,6 +29,8 @@ interface BookingRepository {
 ```
 
 `companyId` es siempre el primer parámetro. `BookingDetail` agrega a `Booking` la sala, la instalación y la cancelación. El listado filtra `type = 'booking'`: los bloqueos no pertenecen a ninguna empresa.
+
+Es un puerto separado de `BookingRepository` (que mantiene solo `create`): cada caso de uso depende de lo que usa, y el adaptador `KyselyBookingRepository` implementa ambos. Además permite que el commit del caso de uso compile antes de que el adaptador implemente los métodos nuevos.
 
 ### 2. Regla de cancelación pura
 

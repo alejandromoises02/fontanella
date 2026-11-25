@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add client booking cancellation use case`
 
-- [ ] 1.1 Escribir los tests unitarios de `assertCancellable` (ya cancelada, ya iniciada, inicio igual a ahora, cancelable) y de `cancelBooking` con un repositorio en memoria (reserva inexistente o de otra empresa → no encontrada, cancelación exitosa, actualización sin filas por carrera → motivo real), y registrar el RED
-- [ ] 1.2 Implementar `BookingDetail`, los errores `BookingNotFoundError`, `BookingAlreadyCancelledError` y `BookingAlreadyStartedError`, `assertCancellable`, los métodos nuevos del puerto y `cancelBooking` (design, decisiones 1 a 3); verificar que los tests 1.1 y los existentes del módulo pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `assertCancellable` (ya cancelada, ya iniciada, inicio igual a ahora, cancelable) y de `cancelBooking` con un repositorio en memoria (reserva inexistente o de otra empresa → no encontrada, cancelación exitosa, actualización sin filas por carrera → motivo real), y registrar el RED
+- [x] 1.2 Implementar `BookingDetail`, los errores `BookingNotFoundError`, `BookingAlreadyCancelledError` y `BookingAlreadyStartedError`, `assertCancellable`, el puerto `CompanyBookingRepository` y `cancelBooking` (design, decisiones 1 a 3); verificar que los tests 1.1 y los existentes del módulo pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Consultas y cancelación en el repositorio
 
@@ -31,6 +31,11 @@ Commit propuesto: `feat(api): add client booking endpoints`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/domain/cancellation.test.ts`, `test/bookings/application/cancel-booking.test.ts` (9 tests) | `Cannot find module` para `cancellation.js` y `cancel-booking.js`: no existían |
+
+## Notas de implementación
+
+- El puerto se separó en `BookingRepository` (`create`) y `CompanyBookingRepository` (consultas y cancelación por empresa) en lugar de ampliar el existente: así el commit del grupo 1 compila antes de que el adaptador implemente los métodos nuevos, y cada caso de uso depende solo de lo que usa. Se actualizó el design (decisión 1).
 
 ## Workflow follow-up
 
