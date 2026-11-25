@@ -11,6 +11,12 @@ import {
   DEFAULT_LOGIN_RATE_LIMIT,
   resolveActiveUser,
 } from './modules/auth/auth.routes.js';
+import { createBooking } from './modules/bookings/application/create-booking.js';
+import {
+  bookingRoutes,
+  DEFAULT_BOOKING_RATE_LIMIT,
+} from './modules/bookings/http/booking.routes.js';
+import { KyselyBookingRepository } from './modules/bookings/infrastructure/kysely-booking-repository.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import type { AuthMode } from './shared/config.js';
 import type { Database } from './shared/database/schema.js';
@@ -34,6 +40,8 @@ export interface AuthOptions {
 
 export interface AppOptions {
   auth: AuthOptions;
+  clock?: () => Date;
+  bookingRateLimit?: RateLimitOptions;
   db: Kysely<Database>;
   logger?: FastifyServerOptions['logger'];
   rateLimit?: RateLimitOptions;
@@ -68,6 +76,14 @@ export function buildApp(options: AppOptions) {
     db: options.db,
     mode: options.auth.mode,
     loginRateLimit: options.auth.loginRateLimit ?? DEFAULT_LOGIN_RATE_LIMIT,
+  });
+  app.register(bookingRoutes, {
+    prefix: '/api/v1',
+    createBooking: createBooking({
+      repository: new KyselyBookingRepository(options.db),
+      clock: options.clock ?? (() => new Date()),
+    }),
+    createRateLimit: options.bookingRateLimit ?? DEFAULT_BOOKING_RATE_LIMIT,
   });
 
   return app;
