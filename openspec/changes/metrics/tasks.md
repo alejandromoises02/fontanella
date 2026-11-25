@@ -14,9 +14,9 @@ Commit propuesto: `feat(api): add metrics period and segment calculations`
 
 Commit propuesto: `feat(api): add metrics queries`
 
-- [ ] 2.1 Escribir los tests de integración de `metrics.queries.ts`: ocupación por sala y por instalación (bloqueos descontados, canceladas excluidas, salas sin reservas, reservas fuera del período), uso por empresa (cancelaciones, empresa dada de baja, orden), heatmap (celda ocupada, bloqueo descontado, filtro por instalación) y horas por empresa de los períodos actual y anterior; registrar el RED
-- [ ] 2.2 Implementar `metrics.queries.ts` (design, decisiones 3 y 4); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests de integración de `metrics.queries.ts`: ocupación por sala y por instalación (bloqueos descontados, canceladas excluidas, salas sin reservas, reservas fuera del período), uso por empresa (cancelaciones, empresa dada de baja, orden), heatmap (celda ocupada, bloqueo descontado, filtro por instalación) y horas por empresa de los períodos actual y anterior; registrar el RED
+- [x] 2.2 Implementar `metrics.queries.ts` (design, decisiones 3 y 4); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 3. Endpoints de métricas
 
@@ -32,10 +32,12 @@ Commit propuesto: `feat(api): add admin metrics endpoints`
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/metrics/metrics-period.test.ts`, `test/metrics/segments.test.ts` (12 tests) | `Cannot find module` para `metrics-period.js` y `segments.js`. **Test corregido antes de implementar:** los valores del borde de bajo uso no estaban en el borde real (promedio 27,4 en lugar de 40) |
+| 2.1 | `test/metrics/metrics-queries.test.ts` (8 tests) | `Cannot find module` para `metrics.queries.js`: no existían las consultas |
 
 ## Notas de implementación
 
 - Los umbrales de los segmentos viven en `SEGMENT_THRESHOLDS` (`segments.ts`). Dentro de cada segmento las empresas se ordenan por horas de mayor a menor y luego por nombre.
+- `findOccupancy` y `findHeatmap` devuelven las cifras ya calculadas (disponibles, tasas, 120 celdas): las consultas SQL agregan horas y franjas, y el cálculo con el calendario del período se hace en el mismo módulo para que las rutas solo serialicen.
 
 ## Workflow follow-up
 
