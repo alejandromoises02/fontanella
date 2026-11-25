@@ -1,0 +1,46 @@
+# Tasks
+
+Cada grupo es un commit. Por cada escenario se registra el RED observado (test y motivo del fallo) antes de implementar.
+
+## 1. Estructura de la aplicación web
+
+Commit propuesto: `chore(web): scaffold web app`
+
+- [ ] 1.1 Crear `apps/web` con Vite, React y TypeScript, `@fontanella/shared` como dependencia, `MantineProvider` con el tema por defecto y una página mínima; configurar el proxy de `/api` hacia `http://127.0.0.1:3000` y `tsconfig.json` (design, decisiones 1 y 8); verificar que `pnpm dev:web` sirve la página y que `curl` a `/api/v1/health` por el puerto de Vite responde `200` con `pnpm dev:api` levantado
+- [ ] 1.2 Configurar Vitest con jsdom, React Testing Library y MSW, con un test de humo que renderiza la página mínima; agregar las reglas de navegador y de React hooks en `eslint.config.js` y los scripts `dev:web` y `build:web` en la raíz (design, decisiones 7 y 8); verificar que `pnpm build:web` genera `apps/web/dist` y que el test de humo pasa
+- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 2. Cliente de la API y mensajes de error
+
+Commit propuesto: `feat(web): add api client and error messages`
+
+- [ ] 2.1 Escribir los tests de `apiRequest` con MSW (respuesta válida parseada con su schema, `204` sin cuerpo, error con formato de la API → `ApiError` con `code` y `requestId`, `502` HTML → `ApiError` con código `null`, fallo de red → `NetworkError`, envío de la cookie con `same-origin`) y de `getErrorMessage` y `notifyError` (escenarios de `web-error-messages`: `ROOM_NOT_AVAILABLE`, `OUTSIDE_BUSINESS_HOURS`, código desconocido, sin formato, sin conexión, referencia `requestId` en la notificación), y registrar el RED
+- [ ] 2.2 Implementar `apiRequest`, `ApiError`, `NetworkError`, `errorMessages` como `Record<ErrorCode, string>` con los textos de D11 y los nuevos en español neutro, `getErrorMessage` y `notifyError` (design, decisiones 2 y 3); verificar que los tests 2.1 pasan (GREEN) y que borrar un mensaje del mapa hace fallar `pnpm typecheck`
+- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 3. Login de demostración y rutas protegidas
+
+Commit propuesto: `feat(web): add demo login and protected routes`
+
+- [ ] 3.1 Escribir los tests con `renderApp` y MSW de los requisitos de `web-session` sobre el selector, el login, la sesión restaurada, las rutas protegidas, las rutas por rol, la página de no encontrado y la sesión vencida durante el uso (`UNAUTHENTICATED` y `COMPANY_INACTIVE`), y registrar el RED
+- [ ] 3.2 Implementar el `queryClient` con los `onError` globales y la política de reintentos, `useSession`, `useLogin`, `RequireSession`, `RequireRole`, `homePathFor`, `LoginPage`, el router con las páginas provisionales y `NotFoundPage` (design, decisiones 4 y 5); verificar que los tests 3.1 pasan (GREEN)
+- [ ] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 4. Navegación por rol y cierre de sesión
+
+Commit propuesto: `feat(web): add role layouts and logout`
+
+- [ ] 4.1 Escribir los tests de la navegación del cliente y del administrador (nombre, empresa, secciones y sección marcada) y del cierre de sesión (`204` y error de red, ruta protegida posterior redirige al login), y registrar el RED
+- [ ] 4.2 Implementar `ClientLayout` y `AdminLayout` con `AppShell` sin estilos propios, la navegación y `useLogout` (design, decisiones 4 y 5); verificar que los tests 4.1 y los del grupo 3 pasan (GREEN)
+- [ ] 4.3 Verificar en el navegador con `pnpm dev:api` y `pnpm dev:web` contra la base local: login como cliente, recarga sin perder la sesión, `/admin` redirige a `/`, logout; login como administrador y navegación por sus tres secciones
+- [ ] 4.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## Registro de RED observado
+
+| Tarea | Test | Motivo del fallo |
+|---|---|---|
+
+## Workflow follow-up
+
+- Revisar ejemplos y plantillas de diseño con el desarrollador para decidir la dirección visual antes del change 16.
+- Archivar el change después de la revisión del desarrollador.
