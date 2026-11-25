@@ -14,15 +14,16 @@ Commit propuesto: `feat(api): add booking slot and duration rules`
 
 Commit propuesto: `feat(api): add business hours and booking window rules`
 
-- [ ] 2.1 Escribir los tests unitarios de "Horario de atención", "Sin reservas en el pasado", "Anticipación máxima" y "Varias reglas incumplidas", y registrar el RED
-- [ ] 2.2 Implementar los códigos `OUTSIDE_BUSINESS_HOURS`, `BOOKING_IN_PAST` y `BOOKING_TOO_FAR_AHEAD` y las reglas correspondientes en el orden de la spec (design, decisiones 5 y 6); verificar que los tests 2.1 pasan (GREEN)
-- [ ] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 2.1 Escribir los tests unitarios de "Horario de atención", "Sin reservas en el pasado", "Anticipación máxima" y "Varias reglas incumplidas", y registrar el RED
+- [x] 2.2 Implementar los códigos `OUTSIDE_BUSINESS_HOURS`, `BOOKING_IN_PAST` y `BOOKING_TOO_FAR_AHEAD` y las reglas correspondientes en el orden de la spec (design, decisiones 5 y 6); verificar que los tests 2.1 pasan (GREEN)
+- [x] 2.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/bookings/domain/booking-rules.test.ts` (10 tests) | `Cannot find module '../../../src/modules/bookings/domain/booking-rule-error.js'`: no existía el dominio de reservas |
+| 2.1 | `test/bookings/domain/booking-rules.test.ts` (6 de 11 tests nuevos) | Los horarios fuera de atención, en fin de semana, en el pasado y en el día 91 se aceptaban: no existían esas reglas. Los tests de aceptación y el de orden pasaban desde el inicio |
 
 ## Workflow follow-up
 

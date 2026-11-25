@@ -72,4 +72,70 @@ describe('booking schedule rules', () => {
       );
     });
   });
+
+  describe('business hours', () => {
+    it.each([
+      ['at opening', '08:00', '09:00'],
+      ['until closing', '19:30', '20:00'],
+    ])('accepts a Friday booking %s', (_label, start, end) => {
+      expect(violation(local('2026-12-04', start), local('2026-12-04', end))).toBeUndefined();
+    });
+
+    it('rejects a booking before opening', () => {
+      expect(violation(local(TUESDAY, '07:30'), local(TUESDAY, '08:30'))).toBe(
+        'OUTSIDE_BUSINESS_HOURS',
+      );
+    });
+
+    it('rejects a booking after closing', () => {
+      expect(violation(local(TUESDAY, '19:30'), local(TUESDAY, '20:30'))).toBe(
+        'OUTSIDE_BUSINESS_HOURS',
+      );
+    });
+
+    it.each([
+      ['Saturday', '2026-12-05'],
+      ['Sunday', '2026-12-06'],
+    ])('rejects a booking on %s', (_label, date) => {
+      expect(violation(local(date, '10:00'), local(date, '11:00'))).toBe('OUTSIDE_BUSINESS_HOURS');
+    });
+  });
+
+  describe('past bookings', () => {
+    const tenPastTen = local(TUESDAY, '10:10');
+
+    it('rejects a booking that already started', () => {
+      expect(violation(local(TUESDAY, '10:00'), local(TUESDAY, '11:00'), tenPastTen)).toBe(
+        'BOOKING_IN_PAST',
+      );
+    });
+
+    it('accepts the next slot', () => {
+      expect(
+        violation(local(TUESDAY, '10:30'), local(TUESDAY, '11:30'), tenPastTen),
+      ).toBeUndefined();
+    });
+  });
+
+  describe('booking window', () => {
+    const wednesdayEvening = local('2026-12-02', '18:00');
+
+    it('accepts a booking on day 90 at any business hour', () => {
+      expect(
+        violation(local('2027-03-02', '10:00'), local('2027-03-02', '11:00'), wednesdayEvening),
+      ).toBeUndefined();
+    });
+
+    it('rejects a booking on day 91', () => {
+      expect(
+        violation(local('2027-03-03', '10:00'), local('2027-03-03', '11:00'), wednesdayEvening),
+      ).toBe('BOOKING_TOO_FAR_AHEAD');
+    });
+  });
+
+  describe('rule order', () => {
+    it('reports only the first broken rule', () => {
+      expect(violation(local(TUESDAY, '07:15'), local(TUESDAY, '07:45'))).toBe('INVALID_TIME_SLOT');
+    });
+  });
 });
