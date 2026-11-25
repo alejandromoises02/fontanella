@@ -1,0 +1,116 @@
+# Spec Delta
+
+## Purpose
+
+Permite al cliente ver de un vistazo qué salas están libres en un día y una instalación, y reservar un horario libre entendiendo el resultado de la operación.
+
+## ADDED Requirements
+
+### Requirement: Grilla de disponibilidad del día
+
+La página de reserva del cliente (`/`) SHALL mostrar, para la fecha y la instalación elegidas, una grilla con una columna por sala y una fila por bloque de 30 minutos de 08:00 a 20:00, con los datos de `GET /api/v1/availability`. Cada bloque SHALL mostrar su estado: libre, ocupado, bloqueado, propio ("Tu reserva") o pasado. Las horas SHALL mostrarse en la hora de Argentina.
+
+#### Scenario: Estados de los bloques
+
+- **WHEN** un cliente abre `/` y la disponibilidad tiene bloques `free`, `occupied`, `blocked`, `own` y `past`
+- **THEN** la grilla muestra cada bloque con su estado y solo los bloques `free` se pueden elegir
+
+#### Scenario: Hora de Argentina
+
+- **WHEN** un bloque empieza a las `2026-11-26T12:00:00.000Z`
+- **THEN** la grilla lo muestra en la fila de las 09:00
+
+### Requirement: Datos de cada sala
+
+Cada columna SHALL mostrar el nombre de la sala, su capacidad en personas y una imagen de la sala. Una sala sin imagen propia SHALL mostrar una imagen genérica.
+
+#### Scenario: Sala del seed
+
+- **WHEN** la grilla muestra la sala "Boardroom" de 16 personas
+- **THEN** la columna muestra "Boardroom", "16 personas" y la imagen de esa sala
+
+#### Scenario: Sala nueva
+
+- **WHEN** la grilla muestra una sala que no tiene imagen propia
+- **THEN** la columna muestra la imagen genérica
+
+### Requirement: Selección de fecha e instalación
+
+La página SHALL abrirse en el día hábil actual o el siguiente, y en la primera instalación de `GET /api/v1/facilities`. El cliente SHALL poder elegir otra instalación y otra fecha; solo SHALL poder elegir días hábiles entre hoy y 90 días hacia adelante.
+
+#### Scenario: Cambio de instalación
+
+- **WHEN** el cliente elige la instalación "Riverside"
+- **THEN** la grilla muestra las salas de "Riverside"
+
+#### Scenario: Fin de semana
+
+- **WHEN** el cliente abre el selector de fecha
+- **THEN** los sábados, los domingos, los días pasados y los posteriores al día 90 no se pueden elegir
+
+### Requirement: Indicador del momento actual
+
+Cuando la fecha elegida es hoy, la grilla SHALL marcar la hora actual con una línea rotulada "Ahora" y la hora. En otras fechas SHALL NOT mostrarla.
+
+#### Scenario: Día actual
+
+- **WHEN** el cliente ve la grilla de hoy a las 09:10
+- **THEN** la grilla muestra la línea "Ahora 09:10"
+
+#### Scenario: Otro día
+
+- **WHEN** el cliente ve la grilla de mañana
+- **THEN** la grilla no muestra la línea "Ahora"
+
+### Requirement: Formulario de reserva
+
+Al elegir un bloque libre, la interfaz SHALL abrir un formulario con la sala, la fecha y el inicio precargados. El fin SHALL elegirse entre los horarios posibles: desde 30 minutos después del inicio, sin incluir bloques que no estén libres y hasta 8 horas de duración. El valor inicial del fin SHALL ser 30 minutos después del inicio.
+
+#### Scenario: Horarios de fin posibles
+
+- **WHEN** el cliente elige el bloque libre de las 10:00 y el siguiente bloque no libre de esa sala empieza a las 11:30
+- **THEN** el formulario ofrece como fin 10:30, 11:00 y 11:30, con 10:30 seleccionado
+
+#### Scenario: Cancelar el formulario
+
+- **WHEN** el cliente cierra el formulario sin confirmar
+- **THEN** no se envía ninguna solicitud y la grilla no cambia
+
+### Requirement: Confirmación de la reserva
+
+Al confirmar, la interfaz SHALL enviar `POST /api/v1/bookings` con `roomId`, `startsAt` y `endsAt`. Si la respuesta es `201`, SHALL cerrar el formulario, mostrar "Reserva confirmada" con la sala y el horario, y actualizar la grilla, donde los bloques reservados pasan a "Tu reserva".
+
+#### Scenario: Reserva exitosa
+
+- **WHEN** el cliente confirma Boardroom de 10:00 a 11:00 y la API responde `201`
+- **THEN** se envía `POST /api/v1/bookings` con los inicios y fines en ISO 8601
+- **AND** la interfaz muestra "Reserva confirmada" con "Boardroom, de 10:00 a 11:00"
+- **AND** la grilla vuelve a consultarse y muestra esos bloques como "Tu reserva"
+
+### Requirement: Reserva rechazada
+
+Si la API rechaza la reserva, la interfaz SHALL mostrar el mensaje traducido del código, SHALL cerrar el formulario y SHALL actualizar la grilla para reflejar el estado actual.
+
+#### Scenario: Otro cliente reservó antes
+
+- **WHEN** el cliente confirma una reserva y la API responde `409` con código `ROOM_NOT_AVAILABLE`
+- **THEN** la interfaz muestra "La sala ya está reservada en ese horario."
+- **AND** la grilla vuelve a consultarse
+
+### Requirement: Disponibilidad actualizada
+
+La grilla SHALL volver a consultarse cuando el cliente regresa a la pestaña de la aplicación, de modo que las reservas canceladas por otros vuelvan a verse libres.
+
+#### Scenario: Cancelación hecha por otro
+
+- **WHEN** un bloque estaba ocupado, la reserva se cancela y el cliente vuelve a la pestaña
+- **THEN** la grilla muestra ese bloque libre
+
+### Requirement: Errores al consultar la disponibilidad
+
+Si la disponibilidad no se puede obtener, la página SHALL mostrar el mensaje traducido del error con la opción de reintentar, en lugar de la grilla.
+
+#### Scenario: API caída
+
+- **WHEN** `GET /api/v1/availability` falla por un error de red
+- **THEN** la página muestra el mensaje de error de conexión y un botón "Reintentar"

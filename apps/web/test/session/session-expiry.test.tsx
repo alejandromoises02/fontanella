@@ -14,7 +14,7 @@ async function renderClientHomeThenFail(code: string) {
     http.get('/api/v1/bookings', () => HttpResponse.json(apiErrorBody(code), { status: 401 })),
   );
   const rendered = renderApp('/');
-  await screen.findByRole('heading', { name: 'Reservar' });
+  await screen.findByRole('heading', { name: 'Reservar una sala' });
 
   await act(async () => {
     await rendered.queryClient

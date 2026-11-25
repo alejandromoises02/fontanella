@@ -1,0 +1,22 @@
+.intro {
+  margin-bottom: var(--mantine-spacing-lg);
+  text-shadow:
+    0 0 18px rgb(255 255 255 / 0.95),
+    0 0 4px rgb(255 255 255 / 0.9);
+}
+
+.subtitle {
+  color: #3a4253;
+  font-weight: 500;
+}
+
+.card {
+  background: rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgb(226 230 236 / 0.9);
+  box-shadow: 0 10px 30px rgb(28 34 48 / 0.06);
+}
+
+.card[data-loading] {
+  min-height: 1042px;
+}
