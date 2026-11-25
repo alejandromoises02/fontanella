@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add admin booking cancellation use case`
 
-- [ ] 1.1 Escribir los tests unitarios de `normalizeCancellationReason` (ausente, vacío, solo espacios, recorta extremos) y de `cancelBookingAsAdmin` con un repositorio en memoria (motivo obligatorio antes de buscar, inexistente, ya cancelada, cancela una reserva iniciada, carrera perdida → motivo real), y registrar el RED
-- [ ] 1.2 Implementar `AdminBookingDetail`, `CancellationReasonRequiredError`, `normalizeCancellationReason`, el puerto `AdminBookingRepository` y `cancelBookingAsAdmin` (design, decisiones 1 a 3); verificar que los tests 1.1 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests unitarios de `normalizeCancellationReason` (ausente, vacío, solo espacios, recorta extremos) y de `cancelBookingAsAdmin` con un repositorio en memoria (motivo obligatorio antes de buscar, inexistente, ya cancelada, cancela una reserva iniciada, carrera perdida → motivo real), y registrar el RED
+- [x] 1.2 Implementar `AdminBookingDetail`, `CancellationReasonRequiredError`, `normalizeCancellationReason`, el puerto `AdminBookingRepository` y `cancelBookingAsAdmin` (design, decisiones 1 a 3); verificar que los tests 1.1 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Consultas globales en el repositorio
 
@@ -31,6 +31,7 @@ Commit propuesto: `feat(api): add admin booking endpoints`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/bookings/application/cancel-booking-as-admin.test.ts` (5 tests), `test/bookings/domain/cancellation-reason.test.ts` | `Cannot find module` para `cancel-booking-as-admin.js` y `normalizeCancellationReason is not a function`. **Falso positivo:** los 3 tests de "motivo requerido" pasaban porque `CancellationReasonRequiredError` aún no existía, el import valía `undefined` y `toThrow(undefined)` acepta cualquier error. Tras implementar validan la clase correcta |
 
 ## Workflow follow-up
 
