@@ -31,9 +31,9 @@ Commit propuesto: `feat(web): add booking form`
 
 Commit propuesto: `test(web): add booking e2e`
 
-- [ ] 4.1 Agregar `@playwright/test`, `playwright.config.ts` con los dos `webServer`, `e2e/start-api.sh` con la base `fontanella_e2e`, `API_PROXY_TARGET` en `vite.config.ts`, la exclusión de `e2e/` en Vitest y el script `pnpm e2e` (design, decisión 10); verificar que `pnpm e2e` levanta ambos servidores sin tocar la base de desarrollo
-- [ ] 4.2 Escribir el E2E: login como cliente desde el selector, navegación a `/?date=<próximo día hábil>`, elección del primer bloque libre, confirmación y verificación de "Reserva confirmada" y de "Tu reserva" en la grilla; verificar que pasa dos veces seguidas (la base se recrea en cada corrida)
-- [ ] 4.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
+- [x] 4.1 Agregar `@playwright/test`, `playwright.config.ts` con los dos `webServer`, `e2e/start-api.sh` con la base `fontanella_e2e`, `API_PROXY_TARGET` en `vite.config.ts`, la exclusión de `e2e/` en Vitest y el script `pnpm e2e` (design, decisión 10); verificar que `pnpm e2e` levanta ambos servidores sin tocar la base de desarrollo
+- [x] 4.2 Escribir el E2E: login como cliente desde el selector, navegación a `/?date=<próximo día hábil>`, elección del primer bloque libre, confirmación y verificación de "Reserva confirmada" y de "Tu reserva" en la grilla; verificar que pasa dos veces seguidas (la base se recrea en cada corrida)
+- [x] 4.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
 
 ## Registro de RED observado
 
@@ -42,6 +42,7 @@ Commit propuesto: `test(web): add booking e2e`
 | 1.1 | `test/layout/protected-layout.test.tsx` (3 tests), `test/booking/room-photos.test.ts` (2 tests) | `Unable to find role="navigation" and name "Secciones"` y `Unable to find role="button" and name "Cerrar sesión"`: no existía el layout; `Failed to resolve import "../../src/booking/room-photos"` |
 | 2.1 | `test/booking/time.test.ts` (6 tests), `test/booking/book-page.test.tsx` (9 tests) | `Failed to resolve import "../../src/booking/time"` y `Unable to find role="region" and name "Disponibilidad"`: no existían la página ni los helpers de fecha. Los tests de rutas, login, sesión vencida y logout fallaban porque buscaban el título provisional "Reservar"; se cambiaron a "Reservar una sala" porque la página provisional fue reemplazada (test que ya no reflejaba la pantalla) |
 | 3.1 | `test/booking/end-options.test.ts` (3 tests), `test/booking/booking-form.test.tsx` (5 tests) | `Failed to resolve import "../../src/booking/end-options"` y `Unable to find role="dialog" and name "Reservar Boardroom"`: no existían el formulario ni el cálculo de fines. **Pasó desde el inicio:** "vuelve a consultar al recuperar el foco", porque TanStack Query ya lo hace por defecto (`refetchOnWindowFocus`); queda como test que fija ese comportamiento |
+| 4.2 | `apps/web/e2e/booking.spec.ts` | Sin RED natural: el E2E cubre comportamiento ya implementado en los grupos 1 a 3. Para comprobar que no es un test vacío se rompió a propósito una expectativa (buscar "Reserva de otra empresa" en lugar de "Tu reserva"): falló con `element(s) not found` y se restauró |
 
 ## Notas de implementación
 
@@ -57,9 +58,11 @@ Commit propuesto: `test(web): add booking e2e`
 - El pulso de confirmación se hizo con un destello de brillo (`filter`) y no con `scale`: escalar una celda dentro del contenedor con `overflow-x: auto` reproduciría el scroll momentáneo corregido en el grupo 2.
 - Un `401` al reservar no muestra una segunda notificación: ya lo informa el manejo global de sesión vencida.
 - Tarea 3.3 verificada con Playwright contra la base local (viernes 27): reserva de Boardroom de 10:00 a 11:00 con "Reserva confirmada" y la grilla en "Tu reserva"; dos pestañas de Brightline Studio sobre Studio a las 14:00, la segunda recibe "La sala ya está reservada en ese horario." con su referencia y su grilla pasa a mostrar "Tu reserva"; otra empresa ve ese bloque ocupado; con movimiento reducido la animación de las celdas es `none`. Las tres reservas de prueba se cancelaron al terminar (`200`).
+- E2E: `start-api.sh` lee el usuario, la contraseña y el puerto del contenedor de Docker Compose (`printenv`, `docker compose port`) en lugar de asumirlos. Corrido dos veces seguidas: pasa en 9,3 s y 5,5 s; la base de desarrollo mantuvo sus 1040 reservas y `fontanella_e2e` queda con la única reserva futura del test. Chromium se instala con `pnpm exec playwright install chromium` en la caché del usuario. Los archivos de configuración de Node (`vite.config.ts`, `playwright.config.ts`, `e2e/`) tienen su propio `tsconfig.node.json` con los tipos de Node, para no exponerlos al código del navegador.
 
 ## Workflow follow-up
 
 - Registrar en el change 21 la selección arrastrando y la barra inferior de confirmación del prototipo.
+- Documentar en el README cómo correr `pnpm e2e` (Docker levantado, `playwright install chromium`, puertos 3100 y 5174).
 - Documentar en el README la limitación de las fotos por identificador y la mejora de `image_url`.
 - Archivar el change después de la revisión del desarrollador.

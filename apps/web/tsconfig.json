@@ -8,5 +8,5 @@
     "types": ["vite/client", "@testing-library/jest-dom/vitest"],
     "noEmit": true
   },
-  "include": ["src", "test", "vite.config.ts", "postcss.config.cjs"]
+  "include": ["src", "test"]
 }
