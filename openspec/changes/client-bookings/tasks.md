@@ -22,10 +22,10 @@ Commit propuesto: `feat(api): add company scoped booking queries`
 
 Commit propuesto: `feat(api): add client booking endpoints`
 
-- [ ] 3.1 Escribir los tests HTTP de `client-bookings` (listado aislado, filtros, paginación, parámetros inválidos, detalle propio y ajeno, cancelada por la administración, cancelación exitosa y sala liberada, cancelar ajena, ya cancelada, ya iniciada, doble cancelación simultánea, administrador `403`) y la expectativa de las tres rutas como `client` en el test de niveles, y registrar el RED
-- [ ] 3.2 Implementar los códigos en `packages/shared`, `bookingDetailSchema`, `bookingListSchema` y `listBookingsQuerySchema`, la traducción de los errores nuevos y las tres rutas (design, decisiones 5 a 7); verificar que los tests 3.1 pasan (GREEN)
-- [ ] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: reservar, listar, ver el detalle, cancelar, volver a cancelar (`409`) y reservar de nuevo el mismo horario (`201`); eliminar las reservas de prueba al terminar
-- [ ] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests HTTP de `client-bookings` (listado aislado, filtros, paginación, parámetros inválidos, detalle propio y ajeno, cancelada por la administración, cancelación exitosa y sala liberada, cancelar ajena, ya cancelada, ya iniciada, doble cancelación simultánea, administrador `403`) y la expectativa de las tres rutas como `client` en el test de niveles, y registrar el RED
+- [x] 3.2 Implementar los códigos en `packages/shared`, `bookingDetailSchema`, `bookingListSchema` y `listBookingsQuerySchema`, la traducción de los errores nuevos y las tres rutas (design, decisiones 5 a 7); verificar que los tests 3.1 pasan (GREEN)
+- [x] 3.3 Verificar con `pnpm dev:api` y `curl` contra la base local: reservar, listar, ver el detalle, cancelar, volver a cancelar (`409`) y reservar de nuevo el mismo horario (`201`); eliminar las reservas de prueba al terminar
+- [x] 3.4 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## Registro de RED observado
 
@@ -33,10 +33,15 @@ Commit propuesto: `feat(api): add client booking endpoints`
 |---|---|---|
 | 1.1 | `test/bookings/domain/cancellation.test.ts`, `test/bookings/application/cancel-booking.test.ts` (9 tests) | `Cannot find module` para `cancellation.js` y `cancel-booking.js`: no existían |
 | 2.1 | `test/bookings/infrastructure/company-booking-queries.test.ts` (8 tests) | `repository.findForCompany` / `listForCompany` / `cancelForCompany is not a function`: el adaptador no implementaba el puerto nuevo |
+| 3.1 | `test/http/client-bookings.test.ts` (18 tests), `test/http/access-control.test.ts` | `404`: no existían `GET /bookings`, `GET /bookings/:id` ni `POST /bookings/:id/cancel`; el test de niveles no encontraba las rutas |
 
 ## Notas de implementación
 
 - El puerto se separó en `BookingRepository` (`create`) y `CompanyBookingRepository` (consultas y cancelación por empresa) en lugar de ampliar el existente: así el commit del grupo 1 compila antes de que el adaptador implemente los métodos nuevos, y cada caso de uso depende solo de lo que usa. Se actualizó el design (decisión 1).
+
+## Verificación manual (tarea 3.3)
+
+Con `pnpm dev:api` y la base local, como Ana (Atlas): reserva Focus el 1/12 de 10:00 a 11:00 (`201`); el listado del día tiene `total` 1; el detalle incluye la instalación Downtown (`200`); la cancelación responde `200` con `cancelledBy` `company`; cancelar otra vez responde `409 BOOKING_ALREADY_CANCELLED`; reservar de nuevo el mismo horario responde `201`. Sin errores en el log. Las dos reservas de prueba se eliminaron de la base local.
 
 ## Workflow follow-up
 
