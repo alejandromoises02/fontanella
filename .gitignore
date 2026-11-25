@@ -1,0 +1,39 @@
+# Local AI runtime state
+.atl/
+.codegraph/
+.engram/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local agent settings
+.claude/settings.local.json
+
+# Challenge statement (not redistributed)
+*.pdf
