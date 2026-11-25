@@ -17,6 +17,9 @@ describe('access control', () => {
   });
 
   function addTestRoutes(server: FastifyInstance) {
+    server.get('/test/admin', { config: { access: 'admin' } }, async (request) => ({
+      role: request.sessionUser.role,
+    }));
     server.get('/test/private', { config: { access: 'authenticated' } }, async (request) => ({
       userId: request.sessionUser.id,
     }));
@@ -36,6 +39,25 @@ describe('access control', () => {
     await server.ready();
     app = server;
     return server;
+  }
+
+  async function login(server: FastifyInstance, userId: string) {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { userId },
+    });
+    return response.cookies.find((cookie) => cookie.name === 'session')?.value ?? '';
+  }
+
+  async function loginAsAdmin(server: FastifyInstance) {
+    const admin = await insertUser(getDb(), {
+      role: 'admin',
+      company_id: null,
+      name: 'Admin',
+      email: 'admin@example.com',
+    });
+    return login(server, admin.id);
   }
 
   async function loginAsClient(server: FastifyInstance) {
@@ -167,6 +189,45 @@ describe('access control', () => {
         url: '/test/private',
         cookies: { session: token },
       });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
+    });
+  });
+
+  describe('admin routes', () => {
+    it('forbids a client', async () => {
+      const server = await startApp();
+      const { session } = await loginAsClient(server);
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/test/admin',
+        cookies: { session },
+      });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    });
+
+    it('serves the admin', async () => {
+      const server = await startApp();
+      const session = await loginAsAdmin(server);
+
+      const response = await server.inject({
+        method: 'GET',
+        url: '/test/admin',
+        cookies: { session },
+      });
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ role: 'admin' });
+    });
+
+    it('requires a session', async () => {
+      const server = await startApp();
+
+      const response = await server.inject({ method: 'GET', url: '/test/admin' });
 
       expect(response.statusCode).toBe(401);
       expect(response.json()).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });

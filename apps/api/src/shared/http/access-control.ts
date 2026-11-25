@@ -1,5 +1,6 @@
-import type { SessionUser } from '@fontanella/shared';
+import { ERROR_CODES, type SessionUser } from '@fontanella/shared';
 import type { FastifyInstance } from 'fastify';
+import { AppError } from './api-error.js';
 import { DOCS_PREFIX } from './docs.js';
 
 export const ACCESS_LEVELS = ['public', 'authenticated', 'admin'] as const;
@@ -48,5 +49,8 @@ export function registerAccessControl(
     }
     await request.jwtVerify();
     request.sessionUser = await resolveSessionUser(request.user.sub);
+    if (access === 'admin' && request.sessionUser.role !== 'admin') {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Administrator access required');
+    }
   });
 }
