@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(api): add facilities endpoint`
 
-- [ ] 1.1 Escribir los tests HTTP de "Instalaciones y salas" (catálogo del seed, sin sesión) y la expectativa de `GET /api/v1/facilities` como `authenticated` en el test de niveles declarados, y registrar el RED
-- [ ] 1.2 Implementar `facilitiesResponseSchema` en `packages/shared`, `findFacilitiesWithRooms` y la ruta `GET /facilities` en `modules/rooms` (design, decisiones 1, 6 y 7); verificar que los tests 1.1 pasan (GREEN)
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los tests HTTP de "Instalaciones y salas" (catálogo del seed, sin sesión) y la expectativa de `GET /api/v1/facilities` como `authenticated` en el test de niveles declarados, y registrar el RED
+- [x] 1.2 Implementar `facilitiesResponseSchema` en `packages/shared`, `findFacilitiesWithRooms` y la ruta `GET /facilities` en `modules/rooms` (design, decisiones 1, 6 y 7); verificar que los tests 1.1 pasan (GREEN)
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Cálculo de la grilla
 
@@ -31,6 +31,7 @@ Commit propuesto: `feat(api): add daily availability endpoint`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/http/facilities.test.ts` (2 tests), `test/http/access-control.test.ts` | `404`: no existía `GET /api/v1/facilities`, y el test de niveles no encontraba la ruta |
 
 ## Workflow follow-up
 
