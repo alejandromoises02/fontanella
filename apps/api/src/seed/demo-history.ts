@@ -1,9 +1,10 @@
+import type { Kysely } from 'kysely';
 import {
   addLocalDays,
   localTimeToInstant,
   toLocalParts,
 } from '../modules/bookings/domain/local-time.js';
-import type { BlockType, BookingStatus, BookingType } from '../shared/database/schema.js';
+import type { BlockType, BookingStatus, BookingType, Database } from '../shared/database/schema.js';
 import { COMPANY, FACILITY, rooms, users } from './demo-catalog.js';
 
 export const DEMO_HISTORY_ID_PREFIX = '60000000-0000-4000-8000-';
@@ -34,6 +35,7 @@ const BLOCK_WEEK = 5;
 const BLOCK_WEEKDAY = 2;
 const BLOCK_END_MINUTES = 13 * 60;
 const RANDOM_SEED = 20261125;
+const INSERT_BATCH_SIZE = 500;
 
 const WEIGHTS = {
   earlier: [
@@ -172,4 +174,22 @@ export function buildDemoHistory(now: Date): DemoHistoryRow[] {
     }
   }
   return rows;
+}
+
+export async function seedDemoHistory(db: Kysely<Database>, now: Date): Promise<void> {
+  const rows = buildDemoHistory(now);
+  await db.transaction().execute(async (trx) => {
+    await trx
+      .deleteFrom('bookings')
+      .where('id', '>=', `${DEMO_HISTORY_ID_PREFIX}000000000000`)
+      .where('id', '<=', `${DEMO_HISTORY_ID_PREFIX}ffffffffffff`)
+      .execute();
+    for (let index = 0; index < rows.length; index += INSERT_BATCH_SIZE) {
+      await trx
+        .insertInto('bookings')
+        .values(rows.slice(index, index + INSERT_BATCH_SIZE))
+        .onConflict((oc) => oc.doNothing())
+        .execute();
+    }
+  });
 }
