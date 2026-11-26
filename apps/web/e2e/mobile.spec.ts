@@ -1,6 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CLIENT_SESSION } from './sessions';
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+  storageState: CLIENT_SESSION,
+});
 
 function nextBusinessDayInArgentina(): string {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -13,9 +19,8 @@ function nextBusinessDayInArgentina(): string {
   return date.toISOString().slice(0, 10);
 }
 
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Ana Torres/ }).tap();
+async function openBooking(page: Page) {
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Reservar una sala' })).toBeVisible();
 }
 
@@ -27,7 +32,6 @@ async function expectNoHorizontalOverflow(page: Page) {
 }
 
 test('a client books a slot in another room with taps on a phone', async ({ page }) => {
-  await login(page);
   await page.goto(`/?date=${nextBusinessDayInArgentina()}`);
 
   const grid = page.getByRole('region', { name: 'Disponibilidad' });
@@ -49,7 +53,7 @@ test('a client books a slot in another room with taps on a phone', async ({ page
 });
 
 test('the booking and my bookings pages do not overflow horizontally', async ({ page }) => {
-  await login(page);
+  await openBooking(page);
   await expect(page.getByRole('region', { name: 'Disponibilidad' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
@@ -60,7 +64,6 @@ test('the booking and my bookings pages do not overflow horizontally', async ({ 
 });
 
 test('the header and the bottom bar stay visible while the content scrolls', async ({ page }) => {
-  await login(page);
   await page.goto(`/?date=${nextBusinessDayInArgentina()}`);
 
   const grid = page.getByRole('region', { name: 'Disponibilidad' });
@@ -82,7 +85,7 @@ test('the header and the bottom bar stay visible while the content scrolls', asy
 });
 
 test('the account menu opens inside the screen without widening the page', async ({ page }) => {
-  await login(page);
+  await openBooking(page);
   await expect(page.getByRole('region', { name: 'Disponibilidad' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 250));
 
