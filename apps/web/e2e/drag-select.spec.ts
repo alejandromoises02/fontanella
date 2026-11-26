@@ -1,4 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { CLIENT_SESSION } from './sessions';
+
+test.use({ storageState: CLIENT_SESSION });
 
 function nextBusinessDayInArgentina(): string {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -41,10 +44,6 @@ async function dragBetween(page: Page, from: Locator, to: Locator) {
 }
 
 test('a client drags over free slots and books the dragged range', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Ana Torres/ }).click();
-  await expect(page.getByRole('heading', { name: 'Reservar una sala' })).toBeVisible();
-
   await page.goto(`/?date=${nextBusinessDayInArgentina()}`);
   const grid = page.getByRole('region', { name: 'Disponibilidad' });
   await dragBetween(

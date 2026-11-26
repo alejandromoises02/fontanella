@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { CLIENT_SESSION } from './sessions';
+
+test.use({ storageState: CLIENT_SESSION });
 
 function nextBusinessDayInArgentina(): string {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -12,10 +15,6 @@ function nextBusinessDayInArgentina(): string {
 }
 
 test('a client books a free slot and sees it as their booking', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByRole('button', { name: /Ana Torres/ }).click();
-  await expect(page.getByRole('heading', { name: 'Reservar una sala' })).toBeVisible();
-
   await page.goto(`/?date=${nextBusinessDayInArgentina()}`);
   const grid = page.getByRole('region', { name: 'Disponibilidad' });
   const slot = grid.getByRole('button').first();

@@ -28,3 +28,5 @@ pnpm-debug.log*
 .claude/settings.local.json
 
 *.pdf
+
+apps/web/e2e/.auth/

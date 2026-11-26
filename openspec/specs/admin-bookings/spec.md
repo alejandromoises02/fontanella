@@ -41,7 +41,7 @@ Cada registro SHALL informar `id`, `type`, empresa (`id`, `name`) o `null` para 
 
 ### Requirement: Cancelación por el administrador
 
-`POST /api/v1/admin/bookings/:id/cancel` con `{ "reason" }` SHALL cancelar una reserva o bloqueo confirmado, aunque ya haya empezado, registrando la fecha, el administrador y el motivo, y SHALL responder `200` con el registro cancelado. La sala SHALL quedar disponible de inmediato para ese horario.
+`POST /api/v1/admin/bookings/:id/cancel` con `{ "reason" }` SHALL cancelar una reserva o bloqueo confirmado que todavía no empezó, según la hora del servidor, registrando la fecha, el administrador y el motivo, y SHALL responder `200` con el registro cancelado. La sala SHALL quedar disponible de inmediato para ese horario. Un registro que ya empezó se considera cumplido y SHALL responder `422` con código `BOOKING_ALREADY_STARTED` sin cambios, igual que en la cancelación del cliente.
 
 #### Scenario: Cancelación con motivo
 
@@ -52,7 +52,7 @@ Cada registro SHALL informar `id`, `type`, empresa (`id`, `name`) o `null` para 
 #### Scenario: Reserva ya iniciada
 
 - **WHEN** el administrador cancela una reserva que empezó hace 30 minutos
-- **THEN** la respuesta es `200` y la reserva queda cancelada
+- **THEN** la respuesta es `422` con código `BOOKING_ALREADY_STARTED` y la reserva sigue confirmada
 
 #### Scenario: Reserva inexistente
 

@@ -182,11 +182,11 @@ describe('KyselyBookingRepository admin queries', () => {
     expect(await repository.findById(block.id)).toMatchObject({ id: block.id, type: 'block' });
   });
 
-  it('cancels a booking that already started with the admin and reason', async () => {
-    const { repository, admin, bookingA } = await seed();
+  it('cancels a record that has not started with the admin and reason', async () => {
+    const { repository, admin, block } = await seed();
 
     const cancelled = await repository.cancelAsAdmin(
-      bookingA.id,
+      block.id,
       admin.id,
       'Mantenimiento de urgencia',
       NOW,
@@ -199,6 +199,18 @@ describe('KyselyBookingRepository admin queries', () => {
         cancelledBy: { id: admin.id, name: 'Admin', role: 'admin' },
         reason: 'Mantenimiento de urgencia',
       },
+    });
+  });
+
+  it('does not cancel a booking that already started', async () => {
+    const { repository, admin, bookingA } = await seed();
+
+    expect(
+      await repository.cancelAsAdmin(bookingA.id, admin.id, 'Emergencia', NOW),
+    ).toBeUndefined();
+    expect(await repository.findById(bookingA.id)).toMatchObject({
+      status: 'confirmed',
+      cancellation: null,
     });
   });
 
