@@ -6,7 +6,8 @@ El enunciado pide que las empresas puedan consultar y cancelar sus propias reser
 
 ## What Changes
 
-- **Página "Mis reservas"** (`/my-bookings`): las reservas de la empresa en dos vistas, "Próximas" (confirmadas desde hoy) y "Canceladas", con fecha, horario, sala e instalación; paginación cuando hay más de 20.
+- **Página "Mis reservas"** (`/my-bookings`): las reservas de la empresa en tres vistas, "Próximas" (confirmadas desde hoy), "Historial" (confirmadas ya realizadas) y "Canceladas", con fecha, horario, sala e instalación; paginación cuando hay más de 20. El historial y las canceladas se muestran de la más reciente a la más antigua.
+- **Orden del listado en la API:** `GET /api/v1/bookings` acepta `order=asc|desc` (por defecto `asc`, sin cambio para los clientes actuales), necesario para mostrar primero lo más reciente.
 - **Reservas canceladas:** indican si las canceló la empresa o la administración y, cuando existe, el motivo.
 - **Cancelar una reserva:** acción en cada reserva próxima que todavía no empezó, con confirmación previa. Al cancelar se informa "Reserva cancelada" y que la sala vuelve a estar disponible en ese horario; el listado y la grilla de disponibilidad se actualizan.
 - **Cancelar desde la grilla:** cada tramo "Tu reserva" de la grilla abre el detalle de esa reserva con la misma acción de cancelar, de modo que el bloque se ve libre de inmediato.
@@ -22,8 +23,9 @@ El enunciado pide que las empresas puedan consultar y cancelar sus propias reser
 ### Modified Capabilities
 
 - `web-booking`: los tramos de reservas propias de la grilla abren su detalle con la opción de cancelar.
+- `client-bookings`: el listado acepta el parámetro `order`.
 
 ## Impact
 
-- **Código:** `apps/web` (página de reservas propias, diálogo de cancelación compartido, tramos propios de la grilla como botones, invalidación de consultas) y un E2E nuevo. Sin cambios en la API.
-- **Fuera de alcance:** historial de reservas pasadas (la API ordena por inicio ascendente y la vista útil sería la inversa; queda como mejora) y edición de reservas.
+- **Código:** `apps/api` (parámetro `order` en el schema compartido, la ruta y el repositorio) y `apps/web` (página de reservas propias, diálogo de cancelación compartido, tramos propios de la grilla como botones, invalidación de consultas) y un E2E nuevo.
+- **Fuera de alcance:** edición de reservas.

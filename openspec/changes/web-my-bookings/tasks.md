@@ -20,6 +20,22 @@ Commit propuesto: `feat(web): cancel own bookings`
 - [x] 2.4 Verificar con Playwright contra la base local la cancelación desde "Mis reservas" y desde la grilla, con capturas
 - [x] 2.5 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
 
+## 3. Orden del listado en la API
+
+Commit propuesto: `feat(api): order own bookings list`
+
+- [ ] 3.1 Escribir los tests HTTP de `GET /api/v1/bookings` con `order=desc` (del 3 al 1 de diciembre), sin `order` (ascendente, sin cambios) y con `order=random` (`400 VALIDATION_ERROR`), y registrar el RED
+- [ ] 3.2 Implementar `order` en `listBookingsQuerySchema` y en `listForCompany` (design, decisión 1b); verificar GREEN y que `order` aparece en `/api/docs`
+- [ ] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+
+## 4. Historial y canceladas recientes primero
+
+Commit propuesto: `feat(web): add booking history`
+
+- [ ] 4.1 Escribir los tests de "Historial" (consulta con `to=<ayer>` y `order=desc`, sin "Cancelar reserva", vacío con su mensaje) y de "Más recientes primero" en "Canceladas", y registrar el RED
+- [ ] 4.2 Implementar la vista "Historial" y `order=desc` en "Canceladas" (design, decisión 1); verificar GREEN y, con Playwright contra la base local, las tres vistas con capturas
+- [ ] 4.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
+
 ## Registro de RED observado
 
 | Tarea | Test | Motivo del fallo |

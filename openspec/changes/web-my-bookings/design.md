@@ -15,19 +15,27 @@
 
 **Non-Goals:**
 
-- Historial de reservas pasadas.
-- Cambios en la API.
+- Edición de reservas.
 
 ## Decisions
 
 ### 1. Página y consultas
 
-`MyBookingsPage` con un `SegmentedControl` "Próximas" / "Canceladas" y `Pagination` de Mantine. La URL guarda `view` (`upcoming` por defecto o `cancelled`) y `page`. `useMyBookings(view, page)` consulta:
+`MyBookingsPage` con un `SegmentedControl` "Próximas" / "Historial" / "Canceladas" y `Pagination` de Mantine. La URL guarda `view` (`upcoming` por defecto, `history` o `cancelled`) y `page`. `useMyBookings(view, page)` consulta:
 
 - Próximas: `status=confirmed&from=<hoy en Argentina>&page&pageSize=20`.
-- Canceladas: `status=cancelled&page&pageSize=20`.
+- Historial: `status=confirmed&to=<ayer en Argentina>&order=desc&page&pageSize=20`.
+- Canceladas: `status=cancelled&order=desc&page&pageSize=20`.
 
 Clave `['my-bookings', view, page]` con `placeholderData: keepPreviousData` para que la lista no salte al cambiar de página.
+
+### 1b. Orden en la API
+
+`listBookingsQuerySchema` suma `order: z.enum(['asc', 'desc']).default('asc')` y el repositorio ordena por `starts_at` y `id` en esa dirección. El valor por defecto conserva el comportamiento actual.
+
+- *Alternativa:* invertir el orden en el cliente. Se descarta: con paginación, la primera página tendría las reservas más antiguas.
+
+Una reserva de hoy que ya terminó sigue en "Próximas" (sin la acción de cancelar) y pasa al historial al día siguiente, porque los filtros son por fecha.
 
 ### 2. Cancelación compartida
 
@@ -49,4 +57,4 @@ Clave `['my-bookings', view, page]` con `placeholderData: keepPreviousData` para
 ## Risks / Trade-offs
 
 - [Reloj del navegador adelantado o atrasado] → Solo cambia si se muestra la acción; si el cliente intenta cancelar una reserva que ya empezó, la API responde `422 BOOKING_ALREADY_STARTED` con su mensaje.
-- [Una reserva del día que ya terminó aparece en "Próximas"] → El filtro `from` es por fecha; se muestra sin la acción de cancelar. Separar "En curso" o "Finalizada" queda como mejora junto con el historial.
+- [Una reserva del día que ya terminó aparece en "Próximas" hasta el día siguiente] → Los filtros son por fecha; se muestra sin la acción de cancelar. Separar "En curso" o "Finalizada" queda como mejora.

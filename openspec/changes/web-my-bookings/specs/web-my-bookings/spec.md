@@ -22,7 +22,7 @@ La página `/my-bookings` SHALL mostrar en la vista "Próximas" las reservas con
 
 ### Requirement: Reservas canceladas
 
-La vista "Canceladas" SHALL mostrar las reservas canceladas de la empresa (`status=cancelled`), indicando "Cancelada por su empresa" o "Cancelada por la administración" según `cancelledBy`, y el motivo cuando existe.
+La vista "Canceladas" SHALL mostrar las reservas canceladas de la empresa (`status=cancelled&order=desc`), de la más reciente a la más antigua, indicando "Cancelada por su empresa" o "Cancelada por la administración" según `cancelledBy`, y el motivo cuando existe.
 
 #### Scenario: Cancelada por la administración
 
@@ -33,6 +33,26 @@ La vista "Canceladas" SHALL mostrar las reservas canceladas de la empresa (`stat
 
 - **WHEN** la empresa canceló una reserva sin motivo
 - **THEN** la vista "Canceladas" la muestra con "Cancelada por su empresa"
+
+#### Scenario: Más recientes primero
+
+- **WHEN** el cliente abre la vista "Canceladas"
+- **THEN** la interfaz consulta con `order=desc`
+
+### Requirement: Historial
+
+La vista "Historial" SHALL mostrar las reservas confirmadas de la empresa que empezaron antes de la fecha actual (`status=confirmed&to=<ayer>&order=desc`), de la más reciente a la más antigua, sin la acción de cancelar. Sin reservas, SHALL mostrar "Todavía no tiene reservas realizadas."
+
+#### Scenario: Reservas ya realizadas
+
+- **WHEN** la empresa tuvo reservas el 10 y el 20 de noviembre y hoy es 26 de noviembre
+- **THEN** la vista "Historial" consulta con `to=2026-11-25` y `order=desc` y muestra primero la del 20 de noviembre
+- **AND** ninguna reserva ofrece "Cancelar reserva"
+
+#### Scenario: Sin historial
+
+- **WHEN** la empresa todavía no tiene reservas realizadas
+- **THEN** la vista muestra "Todavía no tiene reservas realizadas."
 
 ### Requirement: Paginación
 
