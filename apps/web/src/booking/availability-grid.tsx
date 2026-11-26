@@ -1,6 +1,15 @@
 import type { AvailabilityResponse, SlotStatus } from '@fontanella/shared';
-import { useState, type AnimationEvent, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+} from 'react';
 import classes from './availability-grid.module.css';
+import { dragRange, type SlotRange } from './drag-range';
 import { roomPhotoFor } from './room-photos';
 import { buildSegments, type BookingRange } from './segments';
 import { formatTime, minutesInArgentina } from './time';
@@ -14,12 +23,16 @@ const STATUS_LABELS: Partial<Record<SlotStatus, string>> = {
 const FIRST_SLOT_MINUTES = 8 * 60;
 const LAST_SLOT_END_MINUTES = 20 * 60;
 const SLOT_MINUTES = 30;
+const EDGE_PX = 48;
+const HEADER_PX = 60;
+const SCROLL_STEP_PX = 14;
 
 type Room = AvailabilityResponse['rooms'][number];
 
 export interface SlotSelection {
   room: Room;
   slotIndex: number;
+  endIndex?: number;
 }
 
 export interface OwnBooking extends BookingRange {
@@ -29,6 +42,7 @@ export interface OwnBooking extends BookingRange {
 interface AvailabilityGridProps {
   availability: AvailabilityResponse;
   ownBookings: OwnBooking[];
+  maxDurationMinutes: number | null;
   now: Date | null;
   confirmed: string[];
   onSelect: (selection: SlotSelection) => void;
@@ -37,6 +51,7 @@ interface AvailabilityGridProps {
 export function AvailabilityGrid({
   availability,
   ownBookings,
+  maxDurationMinutes,
   now,
   confirmed,
   onSelect,
@@ -52,7 +67,111 @@ export function AvailabilityGrid({
   }));
   const lastCellIndex = columns.reduce((total, column) => total + column.segments.length, 0) - 1;
   const [intro, setIntro] = useState(true);
+  const [drag, setDrag] = useState<DragState | null>(null);
   let cellIndex = 0;
+
+  const draggedRoom = drag ? rooms.find((room) => room.id === drag.roomId) : undefined;
+  const selecting: SlotRange | null =
+    drag && draggedRoom
+      ? dragRange(draggedRoom.slots, drag.anchorIndex, drag.targetIndex, maxDurationMinutes)
+      : null;
+
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const dragging = drag !== null;
+
+  const updateTarget = (x: number, y: number) => {
+    const clampedY = Math.min(Math.max(y, 0), window.innerHeight - 1);
+    const element = document.elementFromPoint(x, clampedY);
+    const cell =
+      element instanceof HTMLElement ? element.closest<HTMLElement>('[data-slot]') : null;
+    if (!cell) {
+      return;
+    }
+    const targetIndex = Number(cell.dataset.slot);
+    setDrag((current) =>
+      current && cell.dataset.room === current.roomId && current.targetIndex !== targetIndex
+        ? { ...current, targetIndex }
+        : current,
+    );
+  };
+
+  useEffect(() => {
+    if (!dragging) {
+      return;
+    }
+    // Lets the keyboard cancel a drag that the pointer is still holding.
+    const cancelOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setDrag(null);
+      }
+    };
+    window.addEventListener('keydown', cancelOnEscape);
+    return () => window.removeEventListener('keydown', cancelOnEscape);
+  }, [dragging]);
+
+  useEffect(() => {
+    if (!dragging) {
+      return;
+    }
+    // Scrolls the page while the dragging pointer rests near the top or bottom edge.
+    let frame = 0;
+    const scrollNearEdges = () => {
+      const position = pointer.current;
+      if (position) {
+        const delta =
+          position.y > window.innerHeight - EDGE_PX
+            ? SCROLL_STEP_PX
+            : position.y < HEADER_PX + EDGE_PX
+              ? -SCROLL_STEP_PX
+              : 0;
+        if (delta !== 0) {
+          window.scrollBy(0, delta);
+          updateTarget(position.x, position.y);
+        }
+      }
+      frame = window.requestAnimationFrame(scrollNearEdges);
+    };
+    frame = window.requestAnimationFrame(scrollNearEdges);
+    return () => window.cancelAnimationFrame(frame);
+  }, [dragging]);
+
+  const startDrag = (event: PointerEvent<HTMLButtonElement>, room: Room, slotIndex: number) => {
+    if (event.button !== 0) {
+      return;
+    }
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    pointer.current = null;
+    setDrag({ roomId: room.id, anchorIndex: slotIndex, targetIndex: slotIndex });
+  };
+
+  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!drag) {
+      return;
+    }
+    if (Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
+      pointer.current = { x: event.clientX, y: event.clientY };
+    }
+    updateTarget(event.clientX, event.clientY);
+  };
+
+  const endDrag = () => {
+    pointer.current = null;
+    if (!drag || !draggedRoom || !selecting) {
+      return;
+    }
+    setDrag(null);
+    onSelect({ room: draggedRoom, slotIndex: selecting.startIndex, endIndex: selecting.endIndex });
+  };
+
+  const selectWithKeyboard = (
+    event: MouseEvent<HTMLButtonElement>,
+    room: Room,
+    slotIndex: number,
+  ) => {
+    if (event.detail === 0) {
+      onSelect({ room, slotIndex });
+    }
+  };
 
   const endIntro = (event: AnimationEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
@@ -76,7 +195,15 @@ export function AvailabilityGrid({
         </div>
       ))}
 
-      <div className={classes.body} data-intro={intro ? '' : undefined} onAnimationEnd={endIntro}>
+      <div
+        className={classes.body}
+        data-intro={intro ? '' : undefined}
+        data-dragging={drag ? '' : undefined}
+        onAnimationEnd={endIntro}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={() => setDrag(null)}
+      >
         {now && <NowIndicator now={now} />}
         {times.map((time, slotIndex) => (
           <div
@@ -101,18 +228,35 @@ export function AvailabilityGrid({
             const key = `${room.id}|${segment.startsAt}`;
 
             if (segment.status === 'free') {
+              const inRange =
+                selecting !== null &&
+                drag?.roomId === room.id &&
+                segment.startIndex >= selecting.startIndex &&
+                segment.startIndex <= selecting.endIndex;
+              const rangeStart = inRange && segment.startIndex === selecting?.startIndex;
+              const rangeEnd = selecting ? room.slots[selecting.endIndex] : undefined;
               return (
                 <button
                   key={key}
                   type="button"
                   className={classes.cell}
                   data-status="free"
+                  data-room={room.id}
+                  data-slot={segment.startIndex}
+                  data-selecting={inRange ? '' : undefined}
                   data-time={start}
                   data-last={last}
                   style={style}
                   aria-label={`${room.name}, ${start}`}
-                  onClick={() => onSelect({ room, slotIndex: segment.startIndex })}
-                />
+                  onPointerDown={(event) => startDrag(event, room, segment.startIndex)}
+                  onClick={(event) => selectWithKeyboard(event, room, segment.startIndex)}
+                >
+                  {rangeStart && rangeEnd && (
+                    <span className={classes.segmentTime}>
+                      {start} a {formatTime(addSlot(rangeEnd.startsAt))}
+                    </span>
+                  )}
+                </button>
               );
             }
 
@@ -147,6 +291,16 @@ export function AvailabilityGrid({
       </div>
     </section>
   );
+}
+
+interface DragState {
+  roomId: string;
+  anchorIndex: number;
+  targetIndex: number;
+}
+
+function addSlot(iso: string): string {
+  return new Date(Date.parse(iso) + SLOT_MINUTES * 60 * 1000).toISOString();
 }
 
 function NowIndicator({ now }: { now: Date }) {

@@ -130,6 +130,7 @@ export function BookPage() {
                 endsAt: booking.endsAt,
               })) ?? []
             }
+            maxDurationMinutes={bookingRules.data?.maxDurationMinutes ?? null}
             now={date === today ? now : null}
             confirmed={confirmed}
             onSelect={selectSlot}
@@ -143,7 +144,7 @@ export function BookPage() {
 
       {selection && availability.data && bookingRules.data && (
         <BookingModal
-          key={`${selection.room.id}|${selection.slotIndex}`}
+          key={`${selection.room.id}|${selection.slotIndex}|${selection.endIndex ?? ''}`}
           selection={selection}
           facilityName={availability.data.facility.name}
           maxDurationMinutes={bookingRules.data.maxDurationMinutes}
