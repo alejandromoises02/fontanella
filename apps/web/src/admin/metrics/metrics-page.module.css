@@ -1,0 +1,184 @@
+.intro {
+  margin-bottom: var(--mantine-spacing-sm);
+  text-shadow:
+    0 0 18px rgb(255 255 255 / 0.95),
+    0 0 4px rgb(255 255 255 / 0.9);
+}
+
+.subtitle {
+  color: #3a4253;
+  font-weight: 500;
+}
+
+.range {
+  margin-bottom: var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-gray-7);
+  text-shadow: 0 0 10px rgb(255 255 255 / 0.95);
+}
+
+.custom {
+  align-items: flex-end;
+}
+
+.card {
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgb(226 230 236 / 0.9);
+  box-shadow: 0 10px 30px rgb(28 34 48 / 0.06);
+}
+
+.summary {
+  margin-bottom: var(--mantine-spacing-sm);
+}
+
+.value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(96px, 120px) 1fr 48px;
+  gap: 10px;
+  align-items: center;
+}
+
+.track {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--mantine-color-gray-1);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--mantine-primary-color-filled);
+}
+
+.percent,
+.numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.percent {
+  text-align: right;
+}
+
+.rate[data-high] {
+  color: var(--mantine-color-orange-8);
+  font-weight: 700;
+}
+
+.heatFacility {
+  width: 180px;
+}
+
+.heatRows,
+.heatColumns {
+  display: grid;
+  gap: 2px;
+}
+
+.heatRow {
+  display: grid;
+  gap: 2px;
+  align-items: center;
+}
+
+.heatRows .heatRow {
+  grid-template-columns: 40px repeat(24, minmax(0, 1fr));
+}
+
+.heatColumns .heatRow {
+  grid-template-columns: 44px repeat(5, minmax(0, 1fr));
+}
+
+.heatRows .heatCell {
+  height: 24px;
+}
+
+.heatColumns .heatCell {
+  height: 16px;
+}
+
+.heatCell {
+  border-radius: 3px;
+}
+
+.heatDay,
+.heatTime {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-gray-6);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatColumns .heatDay {
+  text-align: center;
+  font-weight: 600;
+  color: var(--mantine-color-gray-7);
+}
+
+.ramp {
+  width: 140px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-gray-1),
+    var(--mantine-primary-color-filled)
+  );
+}
+
+.heading {
+  text-shadow: 0 0 12px rgb(255 255 255 / 0.95);
+}
+
+.segmentCompanies {
+  list-style: none;
+  margin: 0 0 var(--mantine-spacing-sm);
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.action {
+  padding: 8px 10px;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-color-fontanella-9, #1f3f8f);
+}
+
+@media (max-width: 47.99em) {
+  .intro h1 {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .value {
+    font-size: 24px;
+  }
+}

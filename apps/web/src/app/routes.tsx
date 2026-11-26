@@ -1,12 +1,12 @@
 import type { RouteObject } from 'react-router';
 import { AdminBookingsPage } from '../admin/bookings/admin-bookings-page';
 import { CompaniesPage } from '../admin/companies/companies-page';
+import { MetricsPage } from '../admin/metrics/metrics-page';
 import { BookPage } from '../booking/book-page';
 import { ProtectedLayout } from '../layout/protected-layout';
 import { LoginPage } from '../login/login-page';
 import { MyBookingsPage } from '../my-bookings/my-bookings-page';
 import { NotFoundPage } from '../pages/not-found-page';
-import { PlaceholderPage } from '../pages/placeholder-page';
 import { RedirectIfSession, RequireRole, RequireSession } from '../session/route-guards';
 
 export const routes: RouteObject[] = [
@@ -38,7 +38,7 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <AdminBookingsPage /> },
               { path: 'companies', element: <CompaniesPage /> },
-              { path: 'metrics', element: <PlaceholderPage title="Métricas" /> },
+              { path: 'metrics', element: <MetricsPage /> },
             ],
           },
         ],
