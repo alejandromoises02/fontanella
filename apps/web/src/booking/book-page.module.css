@@ -20,3 +20,36 @@
 .card[data-loading] {
   min-height: 1042px;
 }
+
+.dateField {
+  width: 260px;
+}
+
+.facilityField {
+  width: 220px;
+}
+
+@media (max-width: 47.99em) {
+  .intro {
+    margin-bottom: var(--mantine-spacing-md);
+  }
+
+  .intro h1 {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--mantine-spacing-sm);
+  }
+
+  .dateField,
+  .facilityField {
+    width: 100%;
+  }
+}

@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react';
+import { useNarrowScreen } from '../layout/use-narrow-screen';
 import classes from './availability-grid.module.css';
 import { dragRange, type SlotRange } from './drag-range';
 import { roomPhotoFor } from './room-photos';
@@ -45,8 +46,10 @@ interface AvailabilityGridProps {
   maxDurationMinutes: number | null;
   now: Date | null;
   confirmed: string[];
+  activeRoomId: string | undefined;
   onSelect: (selection: SlotSelection) => void;
   onOpenBooking: (bookingId: string) => void;
+  onRoomChange: (roomId: string) => void;
 }
 
 export function AvailabilityGrid({
@@ -55,12 +58,17 @@ export function AvailabilityGrid({
   maxDurationMinutes,
   now,
   confirmed,
+  activeRoomId,
   onSelect,
   onOpenBooking,
+  onRoomChange,
 }: AvailabilityGridProps) {
   const { rooms } = availability;
+  const narrow = useNarrowScreen();
+  const activeRoom = rooms.find((room) => room.id === activeRoomId) ?? rooms[0];
+  const visibleRooms = narrow && activeRoom ? [activeRoom] : rooms;
   const times = rooms[0]?.slots.map((slot) => formatTime(slot.startsAt)) ?? [];
-  const columns = rooms.map((room) => ({
+  const columns = visibleRooms.map((room) => ({
     room,
     segments: buildSegments(
       room.slots,
@@ -79,6 +87,7 @@ export function AvailabilityGrid({
       : null;
 
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const lastPointerType = useRef<string | null>(null);
   const dragging = drag !== null;
 
   const updateTarget = (x: number, y: number) => {
@@ -138,7 +147,8 @@ export function AvailabilityGrid({
   }, [dragging]);
 
   const startDrag = (event: PointerEvent<HTMLButtonElement>, room: Room, slotIndex: number) => {
-    if (event.button !== 0) {
+    lastPointerType.current = event.pointerType;
+    if (event.button !== 0 || event.pointerType === 'touch') {
       return;
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -165,12 +175,8 @@ export function AvailabilityGrid({
     onSelect({ room: draggedRoom, slotIndex: selecting.startIndex, endIndex: selecting.endIndex });
   };
 
-  const selectWithKeyboard = (
-    event: MouseEvent<HTMLButtonElement>,
-    room: Room,
-    slotIndex: number,
-  ) => {
-    if (event.detail === 0) {
+  const selectWithClick = (event: MouseEvent<HTMLButtonElement>, room: Room, slotIndex: number) => {
+    if (event.detail === 0 || lastPointerType.current === 'touch') {
       onSelect({ room, slotIndex });
     }
   };
@@ -186,16 +192,38 @@ export function AvailabilityGrid({
     <section
       aria-label="Disponibilidad"
       className={classes.grid}
-      style={{ '--rooms': rooms.length, '--slots-per-day': times.length } as CSSProperties}
+      data-narrow={narrow ? '' : undefined}
+      style={{ '--rooms': visibleRooms.length, '--slots-per-day': times.length } as CSSProperties}
     >
-      <div />
-      {rooms.map((room) => (
-        <div key={room.id} className={classes.room}>
-          <img className={classes.photo} src={roomPhotoFor(room.id)} alt={room.name} />
-          <span className={classes.roomName}>{room.name}</span>
-          <span className={classes.roomCapacity}>{room.capacity} personas</span>
+      {narrow ? (
+        <div role="tablist" aria-label="Salas" className={classes.tabs}>
+          {rooms.map((room) => (
+            <button
+              key={room.id}
+              type="button"
+              role="tab"
+              aria-selected={room.id === activeRoom?.id}
+              className={classes.tab}
+              onClick={() => onRoomChange(room.id)}
+            >
+              <img className={classes.tabPhoto} src={roomPhotoFor(room.id)} alt="" />
+              <span className={classes.tabName}>{room.name}</span>
+              <span className={classes.tabCapacity}>{room.capacity} personas</span>
+            </button>
+          ))}
         </div>
-      ))}
+      ) : (
+        <>
+          <div />
+          {rooms.map((room) => (
+            <div key={room.id} className={classes.room}>
+              <img className={classes.photo} src={roomPhotoFor(room.id)} alt={room.name} />
+              <span className={classes.roomName}>{room.name}</span>
+              <span className={classes.roomCapacity}>{room.capacity} personas</span>
+            </div>
+          ))}
+        </>
+      )}
 
       <div
         className={classes.body}
@@ -251,7 +279,7 @@ export function AvailabilityGrid({
                   style={style}
                   aria-label={`${room.name}, ${start}`}
                   onPointerDown={(event) => startDrag(event, room, segment.startIndex)}
-                  onClick={(event) => selectWithKeyboard(event, room, segment.startIndex)}
+                  onClick={(event) => selectWithClick(event, room, segment.startIndex)}
                 >
                   {rangeStart && rangeEnd && (
                     <span className={classes.segmentTime}>

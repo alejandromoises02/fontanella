@@ -7,9 +7,10 @@ interface DateFieldProps {
   value: string;
   today: string;
   onChange: (date: string) => void;
+  className?: string;
 }
 
-export function DateField({ value, today, onChange }: DateFieldProps) {
+export function DateField({ value, today, onChange, className }: DateFieldProps) {
   const [opened, { toggle, close }] = useDisclosure(false);
 
   return (
@@ -20,7 +21,14 @@ export function DateField({ value, today, onChange }: DateFieldProps) {
       shadow="md"
     >
       <Popover.Target>
-        <InputBase component="button" type="button" label="Fecha" pointer onClick={toggle} w={260}>
+        <InputBase
+          component="button"
+          type="button"
+          label="Fecha"
+          pointer
+          onClick={toggle}
+          className={className}
+        >
           {formatLongDate(value)}
         </InputBase>
       </Popover.Target>
