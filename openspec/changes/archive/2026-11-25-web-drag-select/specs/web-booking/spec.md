@@ -4,7 +4,7 @@
 
 ### Requirement: Formulario de reserva
 
-Al elegir un bloque libre, la interfaz SHALL abrir un formulario con la instalación, la sala, la fecha y el inicio precargados. El fin SHALL elegirse entre los horarios posibles: desde 30 minutos después del inicio, sin incluir bloques que no estén libres, hasta el cierre del día y, si hay una duración máxima configurada (`GET /api/v1/booking-rules`), sin superarla. El valor inicial del fin SHALL ser 30 minutos después del inicio, o el final del rango cuando el formulario se abre desde un arrastre.
+Al elegir un bloque libre, la interfaz SHALL abrir un formulario con la instalación, la sala, la fecha y el inicio precargados. El fin SHALL elegirse entre los horarios posibles: desde 30 minutos después del inicio, sin incluir bloques que no estén libres, hasta el cierre del día y, si hay una duración máxima configurada (`GET /api/v1/booking-rules`), sin superarla. El fin inicial SHALL ser 30 minutos después del inicio, o el final del rango si el formulario se abre desde un arrastre.
 
 #### Scenario: Horarios de fin posibles
 
