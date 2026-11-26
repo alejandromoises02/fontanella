@@ -100,7 +100,7 @@ La base de Docker usa `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `POS
 
 ## Usuarios de demostración
 
-El login es simulado y sin contraseñas: la pantalla de inicio lista los usuarios y se entra eligiendo uno. La API emite un JWT en una cookie y obtiene la empresa siempre del token, nunca de la solicitud.
+El login es simulado y sin contraseñas: la pantalla de inicio lista los usuarios y se entra eligiendo uno. La API emite un JWT en una cookie con el identificador del usuario; la empresa y el rol se leen de la base en cada solicitud, nunca de los datos que envía el cliente.
 
 | Usuario    | Empresa             | Rol en la historia de demostración |
 | ---------- | ------------------- | ---------------------------------- |
