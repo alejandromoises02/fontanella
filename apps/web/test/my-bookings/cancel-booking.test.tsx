@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   availabilityFor,
   downtown,
@@ -34,6 +34,11 @@ function cancelled() {
   };
 }
 
+function freezeBeforeBooking() {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-26T11:00:00.000Z'));
+}
+
 async function openCancelDialog() {
   const rendered = renderApp('/my-bookings');
   const list = await screen.findByRole('list', { name: 'Reservas' });
@@ -43,6 +48,8 @@ async function openCancelDialog() {
 }
 
 describe('Cancel a booking from my bookings', () => {
+  beforeEach(freezeBeforeBooking);
+
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -126,6 +133,12 @@ describe('Cancel a booking from my bookings', () => {
 });
 
 describe('Cancel a booking from the grid', () => {
+  beforeEach(freezeBeforeBooking);
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('opens the booking from its block, cancels it and shows the slots free again', async () => {
     let availabilityCalls = 0;
     server.use(
