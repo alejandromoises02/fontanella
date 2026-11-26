@@ -157,6 +157,32 @@ describe.each(RUN_DATES)('buildDemoHistory on %s', (now) => {
     }
   });
 
+  it('keeps each company within five bookings per week', () => {
+    for (let week = 0; week < 12; week += 1) {
+      const from = startOfDay(now, -84 + week * 7);
+      const to = startOfDay(now, -84 + (week + 1) * 7);
+      for (const companyId of Object.values(COMPANY)) {
+        const count = bookings.filter(
+          (row) => row.company_id === companyId && row.starts_at >= from && row.starts_at < to,
+        ).length;
+        expect(count, `${companyId} in week ${week}`).toBeLessThanOrEqual(5);
+      }
+      const atlas = bookings.filter(
+        (row) => row.company_id === COMPANY.atlas && row.starts_at >= from && row.starts_at < to,
+      ).length;
+      expect(atlas, `Atlas in week ${week}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('keeps one or two example cancellations for companies without a cancellation pattern', () => {
+    const cancelled = (companyId: string) =>
+      bookings.filter((row) => row.company_id === companyId && row.status === 'cancelled').length;
+    const examples = [COMPANY.atlas, COMPANY.brightline, COMPANY.cedar].map(cancelled);
+
+    expect(examples.every((count) => count <= 2)).toBe(true);
+    expect(examples.reduce((total, count) => total + count, 0)).toBeGreaterThanOrEqual(1);
+  });
+
   it('builds the same history for the same day with unique prefixed ids', () => {
     const again = buildDemoHistory(new Date(now.getTime() + 60_000));
     const ids = rows.map((row) => row.id);
