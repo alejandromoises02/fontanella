@@ -65,3 +65,14 @@ describe('Logout button', () => {
     expect(router.state.location.pathname).toBe('/login');
   });
 });
+
+describe('Logout color', () => {
+  it('shows the logout button in red in the header', async () => {
+    server.use(sessionHandler(clientUser));
+    renderApp('/my-bookings');
+
+    const logout = await screen.findByRole('button', { name: 'Cerrar sesión' });
+
+    expect(logout.getAttribute('style')).toMatch(/--button-color: var\(--mantine-color-red/);
+  });
+});

@@ -32,6 +32,9 @@ describe('Narrow screen navigation', () => {
     expect(within(menu).getByText('Ana Gómez')).toBeInTheDocument();
     expect(within(menu).getByText('Acme')).toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument();
+    expect(
+      within(menu).getByRole('menuitem', { name: 'Cerrar sesión' }).getAttribute('style'),
+    ).toMatch(/--menu-item-color: var\(--mantine-color-red/);
   });
 
   it('logs out from the account menu and shows the login', async () => {

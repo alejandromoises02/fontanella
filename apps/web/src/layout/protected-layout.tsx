@@ -76,7 +76,7 @@ export function ProtectedLayout() {
               </div>
               <Button
                 variant="subtle"
-                color="gray"
+                color="red"
                 size="sm"
                 loading={logout.isPending}
                 onClick={() => logout.mutate()}
