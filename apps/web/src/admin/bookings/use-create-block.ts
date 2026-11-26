@@ -16,14 +16,16 @@ export function useCreateBlock() {
         title: 'Sala bloqueada',
         message: `${record.room.name} queda bloqueada en ese horario.`,
       });
-      void queryClient.invalidateQueries({ queryKey: ['availability'] });
-      return queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 401) {
         return;
       }
       notifyError(error);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['availability'] });
+      return queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
     },
   });
 }

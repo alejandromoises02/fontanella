@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { availabilityHandler, bookingRulesHandler, ROOM } from '../booking-fixtures';
 import { clientUser, sessionHandler } from '../fixtures';
 import { server } from '../msw-server';
@@ -30,6 +30,15 @@ async function formTimes() {
     end: within(dialog).getByRole('combobox', { name: 'Fin' }),
   };
 }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-26T11:00:00.000Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('Drag selection', () => {
   afterEach(() => {

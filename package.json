@@ -21,7 +21,9 @@
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @fontanella/api db:migrate",
-    "db:seed": "pnpm --filter @fontanella/api db:seed"
+    "db:seed": "pnpm --filter @fontanella/api db:seed",
+    "stack:up": "docker compose -f docker-compose.stack.yml up --build -d --wait",
+    "stack:down": "docker compose -f docker-compose.stack.yml down -v"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
