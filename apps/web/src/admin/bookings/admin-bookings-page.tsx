@@ -15,6 +15,7 @@ import {
   Title,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { todayInArgentina } from '../../booking/time';
 import { useNow } from '../../booking/use-now';
@@ -28,9 +29,10 @@ import {
   readPage,
   updateFilter,
 } from './admin-filters';
+import { AdminCancelDialog } from './admin-cancel-dialog';
 import { AdminFiltersBar } from './admin-filters-bar';
 import classes from './admin-bookings-page.module.css';
-import { OwnerLabel, recordWhen, StatusLabel } from './admin-record';
+import { canCancel, OwnerLabel, recordWhen, StatusLabel } from './admin-record';
 import { useAdminBookings } from './use-admin-bookings';
 
 export function AdminBookingsPage() {
@@ -43,6 +45,7 @@ export function AdminBookingsPage() {
   const page = readPage(searchParams);
   const bookings = useAdminBookings(filters, page, today);
   const activeFilters = countActiveFilters(searchParams, today);
+  const [cancelling, setCancelling] = useState<AdminBookingResponse | null>(null);
 
   const changeFilter = (key: FilterKey, value: string | null) => {
     setSearchParams((current) => updateFilter(current, key, value));
@@ -107,9 +110,9 @@ export function AdminBookingsPage() {
         ) : (
           <>
             {narrow ? (
-              <RecordList records={bookings.data.items} now={now} />
+              <RecordList records={bookings.data.items} now={now} onCancel={setCancelling} />
             ) : (
-              <RecordTable records={bookings.data.items} now={now} />
+              <RecordTable records={bookings.data.items} now={now} onCancel={setCancelling} />
             )}
             {totalPages > 1 && (
               <Group justify="center" p="md" className={classes.pager}>
@@ -119,6 +122,8 @@ export function AdminBookingsPage() {
           </>
         )}
       </Paper>
+
+      {cancelling && <AdminCancelDialog record={cancelling} onClose={() => setCancelling(null)} />}
 
       {narrow && (
         <Drawer
@@ -138,9 +143,10 @@ export function AdminBookingsPage() {
 interface RecordsProps {
   records: AdminBookingResponse[];
   now: Date;
+  onCancel: (record: AdminBookingResponse) => void;
 }
 
-function RecordTable({ records, now }: RecordsProps) {
+function RecordTable({ records, now, onCancel }: RecordsProps) {
   return (
     <Table aria-label="Reservas" verticalSpacing="sm" horizontalSpacing="md">
       <Table.Thead>
@@ -149,6 +155,7 @@ function RecordTable({ records, now }: RecordsProps) {
           <Table.Th>Sala</Table.Th>
           <Table.Th>Empresa</Table.Th>
           <Table.Th>Estado</Table.Th>
+          <Table.Th />
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
@@ -179,6 +186,13 @@ function RecordTable({ records, now }: RecordsProps) {
               <Table.Td className={classes.statusCell}>
                 <StatusLabel record={record} now={now} />
               </Table.Td>
+              <Table.Td ta="right" className={classes.nowrap}>
+                {canCancel(record, now) && (
+                  <Button size="xs" variant="light" color="red" onClick={() => onCancel(record)}>
+                    Cancelar
+                  </Button>
+                )}
+              </Table.Td>
             </Table.Tr>
           );
         })}
@@ -187,7 +201,7 @@ function RecordTable({ records, now }: RecordsProps) {
   );
 }
 
-function RecordList({ records, now }: RecordsProps) {
+function RecordList({ records, now, onCancel }: RecordsProps) {
   return (
     <ul className={classes.list} aria-label="Reservas">
       {records.map((record) => {
@@ -212,6 +226,11 @@ function RecordList({ records, now }: RecordsProps) {
             <Text size="xs" c="dimmed">
               por {record.createdBy.name}
             </Text>
+            {canCancel(record, now) && (
+              <Button variant="light" color="red" mt={4} onClick={() => onCancel(record)}>
+                Cancelar
+              </Button>
+            )}
           </li>
         );
       })}
