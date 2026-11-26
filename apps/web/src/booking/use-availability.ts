@@ -1,5 +1,6 @@
 import {
   availabilityResponseSchema,
+  bookingListSchema,
   bookingRulesResponseSchema,
   facilitiesResponseSchema,
 } from '@fontanella/shared';
@@ -36,5 +37,17 @@ export function useBookingRules() {
     queryKey: ['booking-rules'],
     queryFn: () => apiRequest('/booking-rules', { schema: bookingRulesResponseSchema }),
     staleTime: Infinity,
+  });
+}
+
+export function useOwnBookings(date: string) {
+  return useQuery({
+    queryKey: ['own-bookings', date],
+    queryFn: () =>
+      apiRequest(
+        `/bookings?${new URLSearchParams({ from: date, to: date, status: 'confirmed', pageSize: '100' }).toString()}`,
+        { schema: bookingListSchema },
+      ),
+    placeholderData: keepPreviousData,
   });
 }

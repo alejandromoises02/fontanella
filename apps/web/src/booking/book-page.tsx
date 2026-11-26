@@ -20,7 +20,12 @@ import { BookingModal } from './booking-modal';
 import { DateField } from './date-field';
 import classes from './book-page.module.css';
 import { initialBookingDate, todayInArgentina } from './time';
-import { useAvailability, useBookingRules, useFacilities } from './use-availability';
+import {
+  useAvailability,
+  useBookingRules,
+  useFacilities,
+  useOwnBookings,
+} from './use-availability';
 import { useCreateBooking } from './use-create-booking';
 import { useNow } from './use-now';
 
@@ -34,6 +39,7 @@ export function BookPage() {
   const facilityId = searchParams.get('facility') ?? facilities.data?.[0]?.id;
   const availability = useAvailability(facilityId, date);
   const bookingRules = useBookingRules();
+  const ownBookings = useOwnBookings(date);
   const createBooking = useCreateBooking();
   const [selection, setSelection] = useState<SlotSelection | null>(null);
   const [confirmed, setConfirmed] = useState<string[]>([]);
@@ -115,7 +121,15 @@ export function BookPage() {
           </Stack>
         ) : availability.data ? (
           <AvailabilityGrid
+            key={`${availability.data.facility.id}|${availability.data.date}`}
             availability={availability.data}
+            ownBookings={
+              ownBookings.data?.items.map((booking) => ({
+                roomId: booking.room.id,
+                startsAt: booking.startsAt,
+                endsAt: booking.endsAt,
+              })) ?? []
+            }
             now={date === today ? now : null}
             confirmed={confirmed}
             onSelect={selectSlot}

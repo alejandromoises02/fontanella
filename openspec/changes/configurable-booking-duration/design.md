@@ -48,6 +48,15 @@ Ruta con `config.access: 'authenticated'` en el módulo de bookings, con el sche
 
 `INVALID_DURATION` pasa a "La reserva debe durar al menos 30 minutos, terminar el mismo día y no superar la duración máxima permitida."
 
+### 5. Tramos en la grilla
+
+- `useOwnBookings(date)` consulta `GET /bookings?from=<fecha>&to=<fecha>&status=confirmed&pageSize=100` con la clave `['own-bookings', date]`; se invalida junto con la disponibilidad al reservar.
+- `buildSegments(slots, ownBookings)` es una función pura que recorre los bloques de una sala: cada bloque libre es un segmento propio; los `own` se agrupan por la reserva que los contiene (por inicio y fin); los `occupied`, `blocked` y `past` consecutivos del mismo estado se agrupan. Un bloque `own` sin reserva conocida (la consulta falló o todavía no llegó) se agrupa con los `own` vecinos.
+- El cuerpo de la grilla pasa a una grilla CSS con filas explícitas: cada segmento se ubica con `grid-row: <inicio> / span <bloques>` y `grid-column` de su sala, así un tramo ocupa sus filas y los espacios entre ellas.
+- El tiempo de preparación posterior a una reserva propia llega como `occupied` (spec `room-availability`) y se muestra como un tramo ocupado aparte.
+
+- *Alternativa:* agregar los límites de las reservas a la disponibilidad. Se descarta: su spec prohíbe exponer datos de reservas, y para las propias ya existe `GET /bookings`.
+
 ## Risks / Trade-offs
 
 - [Cambio de comportamiento: una reserva de más de 8 horas ahora se acepta] → Es el pedido del desarrollador; queda marcado como **BREAKING** en la propuesta y registrado en D11.
