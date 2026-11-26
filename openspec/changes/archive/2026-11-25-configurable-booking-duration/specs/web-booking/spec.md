@@ -4,7 +4,7 @@
 
 ### Requirement: Grilla de disponibilidad del día
 
-La página de reserva del cliente (`/`) SHALL mostrar, para la fecha y la instalación elegidas, una grilla con una columna por sala y una fila por bloque de 30 minutos de 08:00 a 20:00, con los datos de `GET /api/v1/availability`. Cada bloque libre SHALL mostrarse por separado; los bloques no libres SHALL agruparse en tramos según la regla de tramos. Cada tramo SHALL mostrar su estado (ocupado, bloqueado, propio "Tu reserva" o pasado) y su horario de inicio y fin. Las horas SHALL mostrarse en la hora de Argentina.
+La página de reserva del cliente (`/`) SHALL mostrar, para la fecha y la instalación elegidas, una grilla con una columna por sala y una fila por bloque de 30 minutos de 08:00 a 20:00, con los datos de `GET /api/v1/availability`. Cada bloque libre SHALL mostrarse por separado y los no libres SHALL agruparse en tramos con su estado y su horario (ver "Tramos de la grilla"). Las horas SHALL mostrarse en la hora de Argentina.
 
 #### Scenario: Estados de los bloques
 
