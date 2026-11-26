@@ -34,6 +34,10 @@
 
 - *Alternativa:* `pointerenter` en cada bloque. Se descarta: con toque, el navegador no dispara `pointerenter` en los elementos sobre los que se desliza el dedo.
 
+### 2b. Desplazamiento automático durante el arrastre
+
+`elementFromPoint` solo ve lo que está en pantalla: en una ventana de 720 px de alto, el bloque de las 15:30 queda fuera de la vista y el arrastre se cortaba en el último bloque visible (lo detectó el E2E). Mientras hay un arrastre, un `requestAnimationFrame` desplaza la página cuando el puntero está a menos de 48 px del borde inferior o del borde superior (debajo del encabezado fijo de 60 px), también con el puntero quieto, y vuelve a calcular el bloque bajo el puntero. La coordenada vertical se acota a la ventana antes de consultar `elementFromPoint`.
+
 ### 3. Formulario
 
 `SlotSelection` suma `endIndex` opcional. `BookingModal` arranca con el fin del bloque `endIndex` si existe entre las opciones, y si no, con la primera. El clic de teclado (Enter) sigue enviando solo `slotIndex`.

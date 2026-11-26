@@ -23,10 +23,16 @@ export function BookingModal({
   onClose,
   onConfirm,
 }: BookingModalProps) {
-  const { room, slotIndex } = selection;
+  const { room, slotIndex, endIndex } = selection;
   const startsAt = room.slots[slotIndex]?.startsAt ?? '';
   const options = endOptions(room.slots, slotIndex, maxDurationMinutes);
-  const [endsAt, setEndsAt] = useState(options[0]?.endsAt ?? '');
+  const draggedEnd = endIndex === undefined ? undefined : room.slots[endIndex];
+  const draggedEndsAt = draggedEnd
+    ? new Date(Date.parse(draggedEnd.startsAt) + 30 * 60 * 1000).toISOString()
+    : undefined;
+  const [endsAt, setEndsAt] = useState(
+    options.find((option) => option.endsAt === draggedEndsAt)?.endsAt ?? options[0]?.endsAt ?? '',
+  );
 
   return (
     <Modal opened onClose={onClose} title={`Reservar ${room.name}`} centered>
