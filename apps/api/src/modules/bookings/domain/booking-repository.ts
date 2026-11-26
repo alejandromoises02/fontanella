@@ -3,7 +3,7 @@ import type {
   AdminBookingFilters,
   Booking,
   BookingDetail,
-  BookingFilters,
+  CompanyBookingFilters,
   NewBooking,
   NewRoomBlock,
 } from './booking.js';
@@ -16,7 +16,7 @@ export interface CompanyBookingRepository {
   findForCompany(companyId: string, bookingId: string): Promise<BookingDetail | undefined>;
   listForCompany(
     companyId: string,
-    filters: BookingFilters,
+    filters: CompanyBookingFilters,
   ): Promise<{ items: BookingDetail[]; total: number }>;
   cancelForCompany(
     companyId: string,

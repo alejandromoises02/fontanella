@@ -6,6 +6,7 @@ import type {
   Booking,
   BookingDetail,
   BookingFilters,
+  CompanyBookingFilters,
   NewBooking,
   NewRoomBlock,
 } from '../domain/booking.js';
@@ -150,12 +151,12 @@ export class KyselyBookingRepository
 
   async listForCompany(
     companyId: string,
-    filters: BookingFilters,
+    filters: CompanyBookingFilters,
   ): Promise<{ items: BookingDetail[]; total: number }> {
     const [rows, count] = await Promise.all([
       this.selectDetail(companyId, filters)
-        .orderBy('bookings.starts_at')
-        .orderBy('bookings.id')
+        .orderBy('bookings.starts_at', filters.order ?? 'asc')
+        .orderBy('bookings.id', filters.order ?? 'asc')
         .limit(filters.pageSize)
         .offset((filters.page - 1) * filters.pageSize)
         .execute(),

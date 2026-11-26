@@ -138,6 +138,15 @@
     font-weight: 600;
   }
 
+  &[data-status='own']:is(button) {
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  &[data-status='own']:is(button):hover {
+    background: var(--mantine-primary-color-filled-hover);
+  }
+
   &[data-confirmed]::after {
     content: '';
     position: absolute;

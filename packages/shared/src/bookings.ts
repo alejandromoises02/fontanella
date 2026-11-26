@@ -52,7 +52,11 @@ export function withDateRangeChecks<
     );
 }
 
-export const listBookingsQuerySchema = withDateRangeChecks(z.strictObject(listQueryFields));
+export const SORT_ORDERS = ['asc', 'desc'] as const;
+
+export const listBookingsQuerySchema = withDateRangeChecks(
+  z.strictObject({ ...listQueryFields, order: z.enum(SORT_ORDERS).default('asc') }),
+);
 
 export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>;
 

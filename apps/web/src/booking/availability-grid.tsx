@@ -46,6 +46,7 @@ interface AvailabilityGridProps {
   now: Date | null;
   confirmed: string[];
   onSelect: (selection: SlotSelection) => void;
+  onOpenBooking: (bookingId: string) => void;
 }
 
 export function AvailabilityGrid({
@@ -55,6 +56,7 @@ export function AvailabilityGrid({
   now,
   confirmed,
   onSelect,
+  onOpenBooking,
 }: AvailabilityGridProps) {
   const { rooms } = availability;
   const times = rooms[0]?.slots.map((slot) => formatTime(slot.startsAt)) ?? [];
@@ -267,6 +269,34 @@ export function AvailabilityGrid({
                 .slice(segment.startIndex, segment.startIndex + segment.slotCount)
                 .some((slot) => confirmed.includes(`${room.id}|${slot.startsAt}`));
 
+            const content = label && (
+              <>
+                <span className={classes.segmentLabel}>{label}</span>
+                <span className={classes.segmentTime}>
+                  {start} a {formatTime(segment.endsAt)}
+                </span>
+              </>
+            );
+            const { bookingId } = segment;
+
+            if (segment.status === 'own' && bookingId) {
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={classes.cell}
+                  data-status="own"
+                  data-confirmed={isConfirmed ? '' : undefined}
+                  data-last={last}
+                  style={style}
+                  aria-label={`Tu reserva, ${room.name}, de ${start} a ${formatTime(segment.endsAt)}`}
+                  onClick={() => onOpenBooking(bookingId)}
+                >
+                  {content}
+                </button>
+              );
+            }
+
             return (
               <div
                 key={key}
@@ -276,14 +306,7 @@ export function AvailabilityGrid({
                 data-last={last}
                 style={style}
               >
-                {label && (
-                  <>
-                    <span className={classes.segmentLabel}>{label}</span>
-                    <span className={classes.segmentTime}>
-                      {start} a {formatTime(segment.endsAt)}
-                    </span>
-                  </>
-                )}
+                {content}
               </div>
             );
           }),

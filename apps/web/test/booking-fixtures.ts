@@ -79,7 +79,18 @@ export function bookingRulesHandler(maxDurationMinutes: number | null = null) {
   return http.get('/api/v1/booking-rules', () => HttpResponse.json({ maxDurationMinutes }));
 }
 
-export function ownBooking(roomId: string, startsAt: string, endsAt: string) {
+interface Cancellation {
+  cancelledAt: string;
+  cancelledBy: 'company' | 'admin';
+  reason: string | null;
+}
+
+export function ownBooking(
+  roomId: string,
+  startsAt: string,
+  endsAt: string,
+  cancellation: Cancellation | null = null,
+) {
   const room = [...downtown.rooms, ...riverside.rooms].find((item) => item.id === roomId);
   return {
     id: `${roomId.slice(0, 8)}-0000-4000-8000-${startsAt.replace(/\D/g, '').slice(0, 12)}`,
@@ -87,9 +98,9 @@ export function ownBooking(roomId: string, startsAt: string, endsAt: string) {
     facility: { id: downtown.id, name: downtown.name },
     startsAt,
     endsAt,
-    status: 'confirmed',
+    status: cancellation ? 'cancelled' : 'confirmed',
     createdAt: '2026-11-25T12:00:00.000Z',
-    cancellation: null,
+    cancellation,
   };
 }
 
