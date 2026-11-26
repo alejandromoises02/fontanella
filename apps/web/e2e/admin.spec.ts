@@ -58,3 +58,31 @@ test('the administrator cancels a booking with a reason and the client sees it',
   await clientContext.close();
   await adminContext.close();
 });
+
+test.describe('on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    storageState: ADMIN_SESSION,
+  });
+
+  test('the admin pages stack their content without overflowing', async ({ page }) => {
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+
+    await page.goto('/admin?from=');
+    await expect(page.getByRole('list', { name: 'Reservas' })).toBeVisible();
+    await expect(page.getByRole('table')).toHaveCount(0);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Empresas' }).tap();
+    await expect(page.getByRole('list', { name: 'Empresas' })).toBeVisible();
+    const field = await page.getByRole('textbox', { name: 'Nueva empresa' }).boundingBox();
+    const button = await page.getByRole('button', { name: 'Dar de alta' }).boundingBox();
+    expect(button && field && button.y).toBeGreaterThan((field?.y ?? 0) + (field?.height ?? 0) - 1);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+  });
+});
