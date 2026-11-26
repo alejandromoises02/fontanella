@@ -24,9 +24,9 @@ Commit propuesto: `feat(web): cancel own bookings`
 
 Commit propuesto: `feat(api): order own bookings list`
 
-- [ ] 3.1 Escribir los tests HTTP de `GET /api/v1/bookings` con `order=desc` (del 3 al 1 de diciembre), sin `order` (ascendente, sin cambios) y con `order=random` (`400 VALIDATION_ERROR`), y registrar el RED
-- [ ] 3.2 Implementar `order` en `listBookingsQuerySchema` y en `listForCompany` (design, decisión 1b); verificar GREEN y que `order` aparece en `/api/docs`
-- [ ] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 3.1 Escribir los tests HTTP de `GET /api/v1/bookings` con `order=desc` (del 3 al 1 de diciembre), sin `order` (ascendente, sin cambios) y con `order=random` (`400 VALIDATION_ERROR`), y registrar el RED
+- [x] 3.2 Implementar `order` en `listBookingsQuerySchema` y en `listForCompany` (design, decisión 1b); verificar GREEN y que `order` aparece en `/api/docs`
+- [x] 3.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 4. Historial y canceladas recientes primero
 
@@ -43,11 +43,13 @@ Commit propuesto: `feat(web): add booking history`
 | 1.1 | `test/my-bookings/my-bookings-page.test.tsx` (4 tests) | `Unable to find role="list" and name "Reservas"` y textos ausentes: `/my-bookings` mostraba la página provisional |
 | 2.1 | `test/my-bookings/cancel-booking.test.tsx` (6 tests), `test/booking/segments.test.ts` (1 test) | No existían el botón "Cancelar reserva", el diálogo de confirmación ni los tramos propios como botones; `buildSegments` no conservaba el identificador. **Pasaron desde el inicio:** "reserva ya empezada sin acción" y "tramo sin reserva conocida no elegible", porque prueban la ausencia de una acción que todavía no existía; quedan como tests del comportamiento |
 | 2.4 | `test/my-bookings/my-bookings-page.test.tsx` ("goes back to the last page with bookings…") | Detectado al verificar con Playwright: al cancelar la única reserva de la página 2, la página quedaba vacía y mostraba "No tiene reservas próximas." aunque la página 1 tenía 20. Ahora se redirige a la última página con reservas |
+| 3.1 | `test/http/client-bookings.test.ts` (2 tests) | Con `order=desc` la respuesta seguía ascendente: el parámetro no existía. **Pasó desde el inicio:** `order=random` → `400`, porque el schema estricto ya rechazaba parámetros desconocidos |
 
 ## Notas de implementación
 
 - Las notificaciones de Mantine viven en un store global que sobrevivía entre tests: un test veía la notificación del anterior. `test/setup.ts` limpia las notificaciones y su cola después de cada test.
 - Verificado con Playwright contra la base local (viernes 4): cancelación de Studio de 10:00 a 11:00 desde "Mis reservas" (en la página 2, con "Studio vuelve a estar disponible de 10:00 a 11:00.") y de Boardroom de 14:00 a 15:30 desde el detalle de su tramo en la grilla, con los bloques de 14:00, 14:30 y 15:00 libres después; la API confirma ambas como canceladas por la empresa y la vista "Canceladas" las muestra.
+- `order` se agregó solo al schema del listado de clientes y no a `listQueryFields`, que comparte el listado del administrador: así ese endpoint sigue rechazando `order` en lugar de aceptarlo e ignorarlo. En el repositorio es opcional, con `asc` por defecto.
 
 ## Workflow follow-up
 

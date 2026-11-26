@@ -142,10 +142,28 @@ describe('client bookings', () => {
       expect(body.items).toHaveLength(1);
     });
 
+    it('orders by start ascending by default and descending with order=desc', async () => {
+      const { server, companyA, userA, book, sessionA } = await setup();
+      const first = await book(companyA.id, userA.id, '2026-12-01', '10:00', '11:00');
+      const third = await book(companyA.id, userA.id, '2026-12-03', '10:00', '11:00');
+      const second = await book(companyA.id, userA.id, '2026-12-02', '10:00', '11:00');
+
+      const ascending = (await get(server, sessionA, '/api/v1/bookings')).json<{
+        items: BookingBody[];
+      }>();
+      const descending = (await get(server, sessionA, '/api/v1/bookings?order=desc')).json<{
+        items: BookingBody[];
+      }>();
+
+      expect(ascending.items.map((item) => item.id)).toEqual([first.id, second.id, third.id]);
+      expect(descending.items.map((item) => item.id)).toEqual([third.id, second.id, first.id]);
+    });
+
     it.each([
       ['a page size over 100', 'pageSize=101'],
       ['from after to', 'from=2026-12-02&to=2026-12-01'],
       ['a range over 366 days', 'from=2026-01-01&to=2027-01-03'],
+      ['an unknown order', 'order=random'],
       ['an unknown parameter', 'companyId=00000000-0000-4000-8000-000000000000'],
     ])('rejects %s', async (_label, query) => {
       const { server, sessionA } = await setup();

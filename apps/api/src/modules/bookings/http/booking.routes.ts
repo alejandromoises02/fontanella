@@ -78,7 +78,7 @@ export const bookingRoutes: FastifyPluginAsyncZod<BookingRoutesOptions> = async 
       },
     },
     async (request) => {
-      const { status, from, to, page, pageSize } = request.query;
+      const { status, from, to, page, pageSize, order } = request.query;
       const result = await companyBookings.listForCompany(
         sessionCompanyId(request.sessionUser.company),
         {
@@ -87,6 +87,7 @@ export const bookingRoutes: FastifyPluginAsyncZod<BookingRoutesOptions> = async 
           ...(to ? { startsBefore: localTimeToInstant(addLocalDays(to, 1), 0) } : {}),
           page,
           pageSize,
+          order,
         },
       );
       return { items: result.items.map(toDetailResponse), page, pageSize, total: result.total };

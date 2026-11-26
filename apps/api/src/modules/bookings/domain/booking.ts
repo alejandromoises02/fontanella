@@ -36,6 +36,10 @@ export interface BookingFilters {
   pageSize: number;
 }
 
+export interface CompanyBookingFilters extends BookingFilters {
+  order?: 'asc' | 'desc';
+}
+
 export interface AdminBookingDetail {
   id: string;
   type: 'booking' | 'block';
