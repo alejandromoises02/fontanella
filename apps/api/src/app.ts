@@ -20,6 +20,7 @@ import {
   DEFAULT_BOOKING_RATE_LIMIT,
 } from './modules/bookings/http/booking.routes.js';
 import { adminBookingRoutes } from './modules/bookings/http/admin-booking.routes.js';
+import { bookingRulesRoutes } from './modules/bookings/http/booking-rules.routes.js';
 import { KyselyBookingRepository } from './modules/bookings/infrastructure/kysely-booking-repository.js';
 import { companiesRoutes } from './modules/companies/companies.routes.js';
 import { KyselyCompanyRepository } from './modules/companies/kysely-company-repository.js';
@@ -101,6 +102,7 @@ export function buildApp(options: AppOptions) {
     companyBookings: bookingRepository,
     createRateLimit: options.bookingRateLimit ?? DEFAULT_BOOKING_RATE_LIMIT,
   });
+  app.register(bookingRulesRoutes, { prefix: '/api/v1', bookingRules });
   app.register(adminBookingRoutes, {
     prefix: '/api/v1/admin',
     adminBookings: bookingRepository,
