@@ -342,6 +342,7 @@ export class KyselyBookingRepository
       })
       .where('id', '=', bookingId)
       .where('status', '=', 'confirmed')
+      .where('starts_at', '>', now)
       .returning('id')
       .executeTakeFirst();
     return updated ? this.findById(bookingId) : undefined;

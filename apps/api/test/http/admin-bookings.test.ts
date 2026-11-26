@@ -229,7 +229,7 @@ describe('admin bookings', () => {
       });
     });
 
-    it('cancels a booking that already started', async () => {
+    it('rejects a booking that already started and keeps it confirmed', async () => {
       const { server, focus, companyA, userA, adminSession } = await setup();
       const started = await insertBooking(getDb(), {
         room_id: focus.id,
@@ -240,9 +240,15 @@ describe('admin bookings', () => {
       });
 
       const response = await cancel(server, adminSession, started.id, { reason: 'Emergencia' });
+      const stored = await getDb()
+        .selectFrom('bookings')
+        .select(['status', 'cancelled_at'])
+        .where('id', '=', started.id)
+        .executeTakeFirstOrThrow();
 
-      expect(response.statusCode).toBe(200);
-      expect(response.json()).toMatchObject({ status: 'cancelled' });
+      expect(response.statusCode).toBe(422);
+      expect(response.json()).toMatchObject({ error: { code: 'BOOKING_ALREADY_STARTED' } });
+      expect(stored).toEqual({ status: 'confirmed', cancelled_at: null });
     });
 
     it('answers not found for a missing booking', async () => {

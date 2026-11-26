@@ -3,6 +3,7 @@ import { cancelBookingAsAdmin } from '../../../src/modules/bookings/application/
 import type { AdminBookingDetail } from '../../../src/modules/bookings/domain/booking.js';
 import {
   BookingAlreadyCancelledError,
+  BookingAlreadyStartedError,
   BookingNotFoundError,
   CancellationReasonRequiredError,
 } from '../../../src/modules/bookings/domain/booking-errors.js';
@@ -20,8 +21,8 @@ function detail(overrides: Partial<AdminBookingDetail> = {}): AdminBookingDetail
     facility: { id: 'facility-1', name: 'Downtown' },
     blockType: null,
     notes: null,
-    startsAt: new Date('2026-12-01T10:00:00-03:00'),
-    endsAt: new Date('2026-12-01T11:00:00-03:00'),
+    startsAt: new Date('2026-12-01T11:00:00-03:00'),
+    endsAt: new Date('2026-12-01T12:00:00-03:00'),
     status: 'confirmed',
     createdBy: { id: 'user-a', name: 'Ana' },
     createdAt: NOW,
@@ -49,7 +50,7 @@ class InMemoryAdminRepository implements Pick<
       return undefined;
     }
     const booking = this.bookings.find((item) => item.id === bookingId);
-    if (!booking || booking.status !== 'confirmed') {
+    if (!booking || booking.status !== 'confirmed' || booking.startsAt <= now) {
       return undefined;
     }
     const cancelled: AdminBookingDetail = {
@@ -69,7 +70,7 @@ function setup() {
 }
 
 describe('cancelBookingAsAdmin', () => {
-  it('cancels a booking that already started, with the trimmed reason', async () => {
+  it('cancels a booking that has not started, with the trimmed reason', async () => {
     const { cancel } = setup();
 
     const booking = await cancel({
@@ -82,6 +83,30 @@ describe('cancelBookingAsAdmin', () => {
       status: 'cancelled',
       cancellation: { cancelledBy: ADMIN, reason: 'Mantenimiento de urgencia' },
     });
+  });
+
+  it('rejects a booking that already started and keeps it confirmed', async () => {
+    const { repository, cancel } = setup();
+    repository.bookings = [
+      detail({
+        startsAt: new Date('2026-12-01T10:00:00-03:00'),
+        endsAt: new Date('2026-12-01T11:00:00-03:00'),
+      }),
+    ];
+
+    await expect(
+      cancel({ bookingId: 'booking-1', adminUserId: ADMIN.id, reason: 'Emergencia' }),
+    ).rejects.toBeInstanceOf(BookingAlreadyStartedError);
+    expect(repository.bookings[0]?.status).toBe('confirmed');
+  });
+
+  it('rejects a booking that starts exactly now', async () => {
+    const { repository, cancel } = setup();
+    repository.bookings = [detail({ startsAt: NOW })];
+
+    await expect(
+      cancel({ bookingId: 'booking-1', adminUserId: ADMIN.id, reason: 'Emergencia' }),
+    ).rejects.toBeInstanceOf(BookingAlreadyStartedError);
   });
 
   it('requires a reason before looking the booking up', async () => {
