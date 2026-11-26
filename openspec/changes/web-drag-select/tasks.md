@@ -6,9 +6,9 @@ Cada grupo es un commit. Por cada escenario se registra el RED observado (test y
 
 Commit propuesto: `feat(web): add drag selection range`
 
-- [ ] 1.1 Escribir los unitarios de `dragRange` (hacia abajo de 08:30 a 15:30, hacia arriba de 12:00 a 10:00, corte en un bloque no libre, corte en el máximo de 120 minutos, objetivo igual al bloque presionado) y registrar el RED
-- [ ] 1.2 Implementar `dragRange` (design, decisión 1); verificar GREEN
-- [ ] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
+- [x] 1.1 Escribir los unitarios de `dragRange` (hacia abajo de 08:30 a 15:30, hacia arriba de 12:00 a 10:00, corte en un bloque no libre, corte en el máximo de 120 minutos, objetivo igual al bloque presionado) y registrar el RED
+- [x] 1.2 Implementar `dragRange` (design, decisión 1); verificar GREEN
+- [x] 1.3 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck` y `pnpm test` en verde
 
 ## 2. Arrastre en la grilla y formulario
 
@@ -24,6 +24,7 @@ Commit propuesto: `feat(web): select a booking range by dragging`
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
+| 1.1 | `test/booking/drag-range.test.ts` (5 tests) | `Failed to resolve import "../../src/booking/drag-range"`: la función no existía |
 
 ## Workflow follow-up
 
