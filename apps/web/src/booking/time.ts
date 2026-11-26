@@ -65,3 +65,28 @@ export function minutesInArgentina(now: Date): number {
   const [hours = 0, minutes = 0] = formatTime(now.toISOString()).split(':').map(Number);
   return hours * 60 + minutes;
 }
+
+const shortDateParts = new Intl.DateTimeFormat('es-AR', {
+  timeZone: ARGENTINA_TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'numeric',
+});
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+export function formatShortDate(iso: string): string {
+  const parts = shortDateParts.formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('weekday').replace('.', '')} ${part('day')}/${part('month')}`;
+}
+
+export function formatCalendarDate(iso: string): string {
+  const [year = '', month = '1', day = '1'] = dateFormatter.format(new Date(iso)).split('-');
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+}
+
+export function argentinaDateTime(date: string, time: string): string {
+  return new Date(`${date}T${time}:00-03:00`).toISOString();
+}

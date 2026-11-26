@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { AdminBookingsPage } from '../admin/bookings/admin-bookings-page';
 import { BookPage } from '../booking/book-page';
 import { ProtectedLayout } from '../layout/protected-layout';
 import { LoginPage } from '../login/login-page';
@@ -34,7 +35,7 @@ export const routes: RouteObject[] = [
           {
             element: <ProtectedLayout />,
             children: [
-              { index: true, element: <PlaceholderPage title="Reservas" /> },
+              { index: true, element: <AdminBookingsPage /> },
               { path: 'companies', element: <PlaceholderPage title="Empresas" /> },
               { path: 'metrics', element: <PlaceholderPage title="Métricas" /> },
             ],
