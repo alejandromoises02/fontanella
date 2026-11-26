@@ -1,7 +1,8 @@
-import { Container, Group, SegmentedControl, Text, Title } from '@mantine/core';
+import { Container, Group, SegmentedControl, SimpleGrid, Text, Title } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { useSearchParams } from 'react-router';
 import { addDays, formatLongDate, todayInArgentina } from '../../booking/time';
+import { CompaniesSection } from './companies-section';
 import classes from './metrics-page.module.css';
 import {
   type Period,
@@ -10,6 +11,7 @@ import {
   type PeriodPreset,
   previousPeriod,
 } from './metrics-period';
+import { OccupancySection } from './occupancy-section';
 import { SummarySection } from './summary-section';
 
 const PRESETS = [
@@ -94,6 +96,11 @@ export function MetricsPage() {
       </Text>
 
       <SummarySection period={period} />
+
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="sm" mb="sm">
+        <OccupancySection period={period} />
+        <CompaniesSection period={period} />
+      </SimpleGrid>
     </Container>
   );
 }
