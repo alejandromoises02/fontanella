@@ -13,6 +13,7 @@ import {
 } from './metrics-period';
 import { HeatmapSection } from './heatmap-section';
 import { OccupancySection } from './occupancy-section';
+import { SegmentsSection } from './segments-section';
 import { SummarySection } from './summary-section';
 
 const PRESETS = [
@@ -104,6 +105,8 @@ export function MetricsPage() {
       </SimpleGrid>
 
       <HeatmapSection period={period} />
+
+      <SegmentsSection period={period} />
     </Container>
   );
 }
