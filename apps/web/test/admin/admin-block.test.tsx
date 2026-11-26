@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminBookingsHandler, companiesHandler, maintenanceBlock } from '../admin-fixtures';
@@ -119,6 +119,24 @@ describe('Room blocks', () => {
 
     const ends = (await screen.findAllByRole('option')).map((option) => option.textContent);
     expect(ends).toEqual(['17:30', '18:00', '18:30']);
+  });
+
+  it('refreshes the free slots after the API rejects the block', async () => {
+    let availabilityRequests = 0;
+    server.use(
+      availabilityHandler({}, () => (availabilityRequests += 1)),
+      http.post('/api/v1/admin/blocks', () =>
+        HttpResponse.json(apiErrorBody('ROOM_NOT_AVAILABLE'), { status: 409 }),
+      ),
+    );
+    const { user, dialog } = await openBlockForm();
+    await fillMaintenance(user, dialog);
+    const before = availabilityRequests;
+
+    await user.click(within(dialog).getByRole('button', { name: 'Bloquear sala' }));
+
+    await screen.findByText('La sala ya está reservada en ese horario.');
+    await waitFor(() => expect(availabilityRequests).toBeGreaterThan(before));
   });
 
   it('keeps the form open with its data when the room is not available', async () => {
