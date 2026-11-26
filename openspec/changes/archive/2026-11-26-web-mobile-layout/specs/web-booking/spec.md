@@ -49,7 +49,7 @@ Tocar un bloque libre con el dedo SHALL abrir el formulario de reserva con inici
 
 ### Requirement: Selección arrastrando
 
-Al presionar con el mouse sobre un bloque libre y arrastrar sobre bloques libres de la misma sala, la grilla SHALL marcar los bloques del rango mientras se arrastra y, al soltar, SHALL abrir el formulario con el inicio en el primer bloque y el fin al final del último. El rango SHALL NOT incluir bloques que no estén libres, bloques de otra sala ni superar la duración máxima configurada. Un clic sin arrastrar SHALL abrir el formulario con 30 minutos. Con el dedo no se arrastra (ver "Selección táctil").
+Al presionar con el mouse sobre un bloque libre y arrastrar sobre bloques libres de la misma sala, la grilla SHALL marcar los bloques del rango mientras se arrastra y, al soltar, SHALL abrir el formulario con el inicio en el primer bloque y el fin al final del último. El rango SHALL NOT incluir bloques que no estén libres, bloques de otra sala ni superar la duración máxima configurada. Un clic sin arrastrar SHALL abrir el formulario con 30 minutos.
 
 #### Scenario: Arrastrar hacia abajo
 
