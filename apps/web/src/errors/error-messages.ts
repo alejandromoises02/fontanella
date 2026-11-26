@@ -10,7 +10,8 @@ export const errorMessages: Record<ErrorCode, string> = {
   COMPANY_INACTIVE: 'Su empresa fue dada de baja. Comuníquese con la administración.',
   FORBIDDEN: 'No tiene permiso para realizar esta acción.',
   INVALID_TIME_SLOT: 'Los horarios deben ser en bloques de 30 minutos.',
-  INVALID_DURATION: 'La reserva debe durar entre 30 minutos y 8 horas, dentro del mismo día.',
+  INVALID_DURATION:
+    'La reserva debe durar al menos 30 minutos, terminar el mismo día y no superar la duración máxima permitida.',
   OUTSIDE_BUSINESS_HOURS: 'Fuera del horario disponible: lunes a viernes de 8 a 20 h.',
   BOOKING_IN_PAST: 'No se puede reservar en una fecha u horario pasado.',
   BOOKING_TOO_FAR_AHEAD: 'Solo se puede reservar con hasta 90 días de anticipación.',

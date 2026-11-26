@@ -2,7 +2,13 @@ import { focusManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { availabilityFor, downtown, ROOM, slotStart } from '../booking-fixtures';
+import {
+  availabilityFor,
+  bookingRulesHandler,
+  downtown,
+  ROOM,
+  slotStart,
+} from '../booking-fixtures';
 import { apiErrorBody, clientUser, sessionHandler } from '../fixtures';
 import { server } from '../msw-server';
 import { renderApp } from '../render-app';
@@ -42,6 +48,29 @@ describe('Booking form', () => {
     const options = await screen.findAllByRole('option');
 
     expect(options.map((option) => option.textContent)).toEqual(['10:30', '11:00', '11:30']);
+  });
+
+  it('offers ends until 20:00 when there is no maximum', async () => {
+    server.use(sessionHandler(clientUser));
+    const { user, dialog } = await openForm('Boardroom, 08:00');
+
+    await user.click(within(dialog).getByRole('combobox', { name: 'Fin' }));
+    const options = await screen.findAllByRole('option');
+
+    expect(options).toHaveLength(24);
+    expect(options[0]).toHaveTextContent('08:30');
+    expect(options.at(-1)).toHaveTextContent('20:00');
+  });
+
+  it('offers ends up to the configured maximum', async () => {
+    server.use(sessionHandler(clientUser), bookingRulesHandler(240));
+    const { user, dialog } = await openForm('Boardroom, 08:00');
+
+    await user.click(within(dialog).getByRole('combobox', { name: 'Fin' }));
+    const options = await screen.findAllByRole('option');
+
+    expect(options).toHaveLength(8);
+    expect(options.at(-1)).toHaveTextContent('12:00');
   });
 
   it('closes without sending anything', async () => {

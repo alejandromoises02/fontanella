@@ -1,4 +1,8 @@
-import { availabilityResponseSchema, facilitiesResponseSchema } from '@fontanella/shared';
+import {
+  availabilityResponseSchema,
+  bookingRulesResponseSchema,
+  facilitiesResponseSchema,
+} from '@fontanella/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../api/api-request';
 
@@ -24,5 +28,13 @@ export function useAvailability(facilityId: string | undefined, date: string) {
       ),
     enabled: Boolean(facilityId),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useBookingRules() {
+  return useQuery({
+    queryKey: ['booking-rules'],
+    queryFn: () => apiRequest('/booking-rules', { schema: bookingRulesResponseSchema }),
+    staleTime: Infinity,
   });
 }

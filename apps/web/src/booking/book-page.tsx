@@ -14,12 +14,13 @@ import {
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { getErrorMessage } from '../errors/get-error-message';
+import { notifyError } from '../errors/notify-error';
 import { AvailabilityGrid, type SlotSelection } from './availability-grid';
 import { BookingModal } from './booking-modal';
 import { DateField } from './date-field';
 import classes from './book-page.module.css';
 import { initialBookingDate, todayInArgentina } from './time';
-import { useAvailability, useFacilities } from './use-availability';
+import { useAvailability, useBookingRules, useFacilities } from './use-availability';
 import { useCreateBooking } from './use-create-booking';
 import { useNow } from './use-now';
 
@@ -32,6 +33,7 @@ export function BookPage() {
   const facilities = useFacilities();
   const facilityId = searchParams.get('facility') ?? facilities.data?.[0]?.id;
   const availability = useAvailability(facilityId, date);
+  const bookingRules = useBookingRules();
   const createBooking = useCreateBooking();
   const [selection, setSelection] = useState<SlotSelection | null>(null);
   const [confirmed, setConfirmed] = useState<string[]>([]);
@@ -51,6 +53,14 @@ export function BookPage() {
         onSettled: () => setSelection(null),
       },
     );
+  };
+
+  const selectSlot = (slot: SlotSelection) => {
+    if (bookingRules.isError) {
+      notifyError(bookingRules.error);
+      return;
+    }
+    setSelection(slot);
   };
 
   const updateSearch = (key: 'date' | 'facility', value: string | null) => {
@@ -108,7 +118,7 @@ export function BookPage() {
             availability={availability.data}
             now={date === today ? now : null}
             confirmed={confirmed}
-            onSelect={setSelection}
+            onSelect={selectSlot}
           />
         ) : (
           <Center py="xl">
@@ -117,11 +127,12 @@ export function BookPage() {
         )}
       </Paper>
 
-      {selection && availability.data && (
+      {selection && availability.data && bookingRules.data && (
         <BookingModal
           key={`${selection.room.id}|${selection.slotIndex}`}
           selection={selection}
           facilityName={availability.data.facility.name}
+          maxDurationMinutes={bookingRules.data.maxDurationMinutes}
           date={date}
           submitting={createBooking.isPending}
           onClose={() => setSelection(null)}
