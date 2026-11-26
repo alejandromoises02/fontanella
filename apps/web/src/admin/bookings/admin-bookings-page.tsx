@@ -29,6 +29,7 @@ import {
   readPage,
   updateFilter,
 } from './admin-filters';
+import { AdminBlockDialog } from './admin-block-dialog';
 import { AdminCancelDialog } from './admin-cancel-dialog';
 import { AdminFiltersBar } from './admin-filters-bar';
 import classes from './admin-bookings-page.module.css';
@@ -46,6 +47,7 @@ export function AdminBookingsPage() {
   const bookings = useAdminBookings(filters, page, today);
   const activeFilters = countActiveFilters(searchParams, today);
   const [cancelling, setCancelling] = useState<AdminBookingResponse | null>(null);
+  const [blocking, setBlocking] = useState(false);
 
   const changeFilter = (key: FilterKey, value: string | null) => {
     setSearchParams((current) => updateFilter(current, key, value));
@@ -80,6 +82,7 @@ export function AdminBookingsPage() {
           <Title order={1}>Reservas</Title>
           <Text className={classes.subtitle}>Reservas y bloqueos de todas las empresas.</Text>
         </div>
+        {!narrow && <Button onClick={() => setBlocking(true)}>Bloquear sala</Button>}
       </Group>
 
       {narrow && (
@@ -87,6 +90,7 @@ export function AdminBookingsPage() {
           <Button variant="light" onClick={openFilters}>
             {activeFilters > 0 ? `Filtros (${activeFilters})` : 'Filtros'}
           </Button>
+          <Button onClick={() => setBlocking(true)}>Bloquear sala</Button>
         </Group>
       )}
 
@@ -122,6 +126,8 @@ export function AdminBookingsPage() {
           </>
         )}
       </Paper>
+
+      {blocking && <AdminBlockDialog onClose={() => setBlocking(false)} />}
 
       {cancelling && <AdminCancelDialog record={cancelling} onClose={() => setCancelling(null)} />}
 
