@@ -57,15 +57,13 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
+  grid-template-rows: repeat(var(--slots-per-day), var(--row));
   row-gap: var(--row-gap);
 }
 
-.row {
-  display: contents;
-}
-
 .time {
-  height: var(--row);
+  grid-column: 1;
+  grid-row: var(--row-start);
   display: flex;
   align-items: center;
   font-size: var(--mantine-font-size-xs);
@@ -74,19 +72,22 @@
 }
 
 .cell {
-  height: var(--row);
+  grid-column: var(--column);
+  grid-row: var(--row-start) / span var(--span);
+  min-height: var(--row);
   padding: 0 10px;
   border: 0;
   border-radius: 7px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1px;
   font: inherit;
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-gray-6);
   text-align: left;
-  opacity: 0;
-  animation: cell-in 0.45s var(--ease) forwards;
-  animation-delay: calc(min(var(--i) * 6ms, 600ms) + 200ms);
+  position: relative;
 
   &[data-status='free'] {
     background: var(--mantine-color-white);
@@ -123,10 +124,34 @@
     font-weight: 600;
   }
 
-  &[data-confirmed] {
-    opacity: 1;
+  &[data-confirmed]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mantine-color-white);
+    opacity: 0;
+    pointer-events: none;
     animation: confirm 0.9s var(--ease);
   }
+}
+
+.body[data-intro] .cell {
+  opacity: 0;
+  animation: cell-in 0.45s var(--ease) forwards;
+  animation-delay: calc(min(var(--i) * 6ms, 600ms) + 200ms);
+}
+
+.segmentLabel {
+  line-height: 1.2;
+}
+
+.segmentTime {
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
 }
 
 .now {
@@ -175,11 +200,11 @@
 
 @keyframes confirm {
   0% {
-    filter: brightness(1.45);
+    opacity: 0.45;
   }
 
   100% {
-    filter: none;
+    opacity: 0;
   }
 }
 
@@ -200,8 +225,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell,
-  .cell[data-confirmed],
+  .body[data-intro] .cell,
+  .cell[data-confirmed]::after,
   .now,
   .now::before {
     animation: none;

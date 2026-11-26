@@ -76,6 +76,33 @@ describe('POST /api/v1/bookings', () => {
     });
   });
 
+  it('accepts a full business day without a configured maximum', async () => {
+    const server = start();
+    const room = await insertRoomForTest();
+    const { session } = await loginAsNewClient(server, 'Acme');
+
+    const response = await postBooking(server, session, {
+      roomId: room.id,
+      ...slot('08:00', '20:00'),
+    });
+
+    expect(response.statusCode).toBe(201);
+  });
+
+  it('rejects a booking longer than the configured maximum', async () => {
+    const server = start({ bookingRules: { maxDurationMinutes: 240 } });
+    const room = await insertRoomForTest();
+    const { session } = await loginAsNewClient(server, 'Acme');
+
+    const response = await postBooking(server, session, {
+      roomId: room.id,
+      ...slot('10:00', '14:30'),
+    });
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error.code).toBe('INVALID_DURATION');
+  });
+
   it('requires a time zone in the dates', async () => {
     const server = start();
     const room = await insertRoomForTest();

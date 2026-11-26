@@ -1,7 +1,8 @@
 import type { AvailabilityResponse, SlotStatus } from '@fontanella/shared';
-import type { CSSProperties } from 'react';
+import { useState, type AnimationEvent, type CSSProperties } from 'react';
 import classes from './availability-grid.module.css';
 import { roomPhotoFor } from './room-photos';
+import { buildSegments, type BookingRange } from './segments';
 import { formatTime, minutesInArgentina } from './time';
 
 const STATUS_LABELS: Partial<Record<SlotStatus, string>> = {
@@ -21,8 +22,13 @@ export interface SlotSelection {
   slotIndex: number;
 }
 
+export interface OwnBooking extends BookingRange {
+  roomId: string;
+}
+
 interface AvailabilityGridProps {
   availability: AvailabilityResponse;
+  ownBookings: OwnBooking[];
   now: Date | null;
   confirmed: string[];
   onSelect: (selection: SlotSelection) => void;
@@ -30,19 +36,36 @@ interface AvailabilityGridProps {
 
 export function AvailabilityGrid({
   availability,
+  ownBookings,
   now,
   confirmed,
   onSelect,
 }: AvailabilityGridProps) {
   const { rooms } = availability;
   const times = rooms[0]?.slots.map((slot) => formatTime(slot.startsAt)) ?? [];
+  const columns = rooms.map((room) => ({
+    room,
+    segments: buildSegments(
+      room.slots,
+      ownBookings.filter((booking) => booking.roomId === room.id),
+    ),
+  }));
+  const lastCellIndex = columns.reduce((total, column) => total + column.segments.length, 0) - 1;
+  const [intro, setIntro] = useState(true);
   let cellIndex = 0;
+
+  const endIntro = (event: AnimationEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.animationName.includes('cell-in') && target.dataset.last !== undefined) {
+      setIntro(false);
+    }
+  };
 
   return (
     <section
       aria-label="Disponibilidad"
       className={classes.grid}
-      style={{ '--rooms': rooms.length } as CSSProperties}
+      style={{ '--rooms': rooms.length, '--slots-per-day': times.length } as CSSProperties}
     >
       <div />
       {rooms.map((room) => (
@@ -53,46 +76,74 @@ export function AvailabilityGrid({
         </div>
       ))}
 
-      <div className={classes.body}>
+      <div className={classes.body} data-intro={intro ? '' : undefined} onAnimationEnd={endIntro}>
         {now && <NowIndicator now={now} />}
         {times.map((time, slotIndex) => (
-          <div key={time} className={classes.row}>
-            <div className={classes.time}>{time}</div>
-            {rooms.map((room) => {
-              const status = room.slots[slotIndex]?.status ?? 'past';
-              const previous = room.slots[slotIndex - 1]?.status;
-              const label = STATUS_LABELS[status];
-              const style = { '--i': cellIndex++ } as CSSProperties;
-
-              if (status === 'free') {
-                return (
-                  <button
-                    key={room.id}
-                    type="button"
-                    className={classes.cell}
-                    data-status={status}
-                    data-time={time}
-                    style={style}
-                    aria-label={`${room.name}, ${time}`}
-                    onClick={() => onSelect({ room, slotIndex })}
-                  />
-                );
-              }
-              const slotKey = `${room.id}|${room.slots[slotIndex]?.startsAt ?? ''}`;
-              return (
-                <div
-                  key={room.id}
-                  className={classes.cell}
-                  data-status={status}
-                  data-confirmed={status === 'own' && confirmed.includes(slotKey) ? '' : undefined}
-                  style={style}
-                >
-                  {label && previous !== status ? label : null}
-                </div>
-              );
-            })}
+          <div
+            key={time}
+            className={classes.time}
+            style={{ '--row-start': slotIndex + 1 } as CSSProperties}
+          >
+            {time}
           </div>
         ))}
+        {columns.map(({ room, segments }, columnIndex) =>
+          segments.map((segment) => {
+            const index = cellIndex++;
+            const style = {
+              '--i': index,
+              '--row-start': segment.startIndex + 1,
+              '--span': segment.slotCount,
+              '--column': columnIndex + 2,
+            } as CSSProperties;
+            const last = index === lastCellIndex ? '' : undefined;
+            const start = formatTime(segment.startsAt);
+            const key = `${room.id}|${segment.startsAt}`;
+
+            if (segment.status === 'free') {
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={classes.cell}
+                  data-status="free"
+                  data-time={start}
+                  data-last={last}
+                  style={style}
+                  aria-label={`${room.name}, ${start}`}
+                  onClick={() => onSelect({ room, slotIndex: segment.startIndex })}
+                />
+              );
+            }
+
+            const label = STATUS_LABELS[segment.status];
+            const isConfirmed =
+              segment.status === 'own' &&
+              room.slots
+                .slice(segment.startIndex, segment.startIndex + segment.slotCount)
+                .some((slot) => confirmed.includes(`${room.id}|${slot.startsAt}`));
+
+            return (
+              <div
+                key={key}
+                className={classes.cell}
+                data-status={segment.status}
+                data-confirmed={isConfirmed ? '' : undefined}
+                data-last={last}
+                style={style}
+              >
+                {label && (
+                  <>
+                    <span className={classes.segmentLabel}>{label}</span>
+                    <span className={classes.segmentTime}>
+                      {start} a {formatTime(segment.endsAt)}
+                    </span>
+                  </>
+                )}
+              </div>
+            );
+          }),
+        )}
       </div>
     </section>
   );

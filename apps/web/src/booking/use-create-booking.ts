@@ -32,6 +32,10 @@ export function useCreateBooking() {
       }
       notifyError(error);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['availability'] }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['availability'] }),
+        queryClient.invalidateQueries({ queryKey: ['own-bookings'] }),
+      ]),
   });
 }

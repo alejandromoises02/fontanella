@@ -152,3 +152,9 @@ export const adminBookingListSchema = z.object({
   pageSize: z.number().int(),
   total: z.number().int(),
 });
+
+export const bookingRulesResponseSchema = z.object({
+  maxDurationMinutes: z.number().int().positive().nullable(),
+});
+
+export type BookingRulesResponse = z.infer<typeof bookingRulesResponseSchema>;

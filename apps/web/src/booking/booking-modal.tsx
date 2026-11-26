@@ -7,6 +7,7 @@ import { formatLongDate, formatTime } from './time';
 interface BookingModalProps {
   selection: SlotSelection;
   facilityName: string;
+  maxDurationMinutes: number | null;
   date: string;
   submitting: boolean;
   onClose: () => void;
@@ -16,6 +17,7 @@ interface BookingModalProps {
 export function BookingModal({
   selection,
   facilityName,
+  maxDurationMinutes,
   date,
   submitting,
   onClose,
@@ -23,7 +25,7 @@ export function BookingModal({
 }: BookingModalProps) {
   const { room, slotIndex } = selection;
   const startsAt = room.slots[slotIndex]?.startsAt ?? '';
-  const options = endOptions(room.slots, slotIndex);
+  const options = endOptions(room.slots, slotIndex, maxDurationMinutes);
   const [endsAt, setEndsAt] = useState(options[0]?.endsAt ?? '');
 
   return (

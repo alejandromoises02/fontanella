@@ -74,3 +74,27 @@ export function availabilityHandler(
     );
   });
 }
+
+export function bookingRulesHandler(maxDurationMinutes: number | null = null) {
+  return http.get('/api/v1/booking-rules', () => HttpResponse.json({ maxDurationMinutes }));
+}
+
+export function ownBooking(roomId: string, startsAt: string, endsAt: string) {
+  const room = [...downtown.rooms, ...riverside.rooms].find((item) => item.id === roomId);
+  return {
+    id: `${roomId.slice(0, 8)}-0000-4000-8000-${startsAt.replace(/\D/g, '').slice(0, 12)}`,
+    room: { id: roomId, name: room?.name ?? 'Room' },
+    facility: { id: downtown.id, name: downtown.name },
+    startsAt,
+    endsAt,
+    status: 'confirmed',
+    createdAt: '2026-11-25T12:00:00.000Z',
+    cancellation: null,
+  };
+}
+
+export function ownBookingsHandler(bookings: ReturnType<typeof ownBooking>[] = []) {
+  return http.get('/api/v1/bookings', () =>
+    HttpResponse.json({ items: bookings, page: 1, pageSize: 100, total: bookings.length }),
+  );
+}

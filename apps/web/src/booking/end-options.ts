@@ -1,8 +1,8 @@
 import type { AvailabilityResponse } from '@fontanella/shared';
 import { formatTime } from './time';
 
-const SLOT_MS = 30 * 60 * 1000;
-const MAX_SLOTS = 16;
+const SLOT_MINUTES = 30;
+const SLOT_MS = SLOT_MINUTES * 60 * 1000;
 
 export interface EndOption {
   endsAt: string;
@@ -12,9 +12,12 @@ export interface EndOption {
 export function endOptions(
   slots: AvailabilityResponse['rooms'][number]['slots'],
   startIndex: number,
+  maxDurationMinutes: number | null,
 ): EndOption[] {
+  const maxSlots =
+    maxDurationMinutes === null ? Number.POSITIVE_INFINITY : maxDurationMinutes / SLOT_MINUTES;
   const options: EndOption[] = [];
-  for (let offset = 0; offset < MAX_SLOTS; offset++) {
+  for (let offset = 0; offset < maxSlots; offset++) {
     const slot = slots[startIndex + offset];
     if (!slot || slot.status !== 'free') {
       break;

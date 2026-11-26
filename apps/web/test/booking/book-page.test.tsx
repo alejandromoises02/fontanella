@@ -1,7 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { availabilityHandler, ROOM } from '../booking-fixtures';
+import {
+  availabilityHandler,
+  ownBooking,
+  ownBookingsHandler,
+  ROOM,
+  slotStart,
+} from '../booking-fixtures';
 import { clientUser, sessionHandler } from '../fixtures';
 import { server } from '../msw-server';
 import { renderApp } from '../render-app';
@@ -43,6 +49,54 @@ describe('Availability grid', () => {
       within(grid).queryByRole('button', { name: 'Boardroom, 10:00' }),
     ).not.toBeInTheDocument();
     expect(within(grid).getAllByRole('button')).toHaveLength(3 * 24 - 4);
+  });
+
+  it('shows two consecutive own bookings as two blocks with their times', async () => {
+    const own = Object.fromEntries(
+      Array.from({ length: 8 }, (_, index) => [index, 'own' as const]),
+    );
+    server.use(
+      sessionHandler(clientUser),
+      availabilityHandler({ [ROOM.boardroom]: own }),
+      ownBookingsHandler([
+        ownBooking(ROOM.boardroom, slotStart(THURSDAY, 0), slotStart(THURSDAY, 4)),
+        ownBooking(ROOM.boardroom, slotStart(THURSDAY, 4), slotStart(THURSDAY, 8)),
+      ]),
+    );
+    renderApp(`/?date=${THURSDAY}`);
+
+    const grid = await screen.findByRole('region', { name: 'Disponibilidad' });
+
+    expect(await within(grid).findByText('08:00 a 10:00')).toBeInTheDocument();
+    expect(within(grid).getByText('10:00 a 12:00')).toBeInTheDocument();
+    expect(within(grid).getAllByText('Tu reserva')).toHaveLength(2);
+  });
+
+  it('shows consecutive occupied slots as one block with its times', async () => {
+    server.use(
+      sessionHandler(clientUser),
+      availabilityHandler({ [ROOM.boardroom]: { 2: 'occupied', 3: 'occupied', 4: 'occupied' } }),
+    );
+    renderApp(`/?date=${THURSDAY}`);
+
+    const grid = await screen.findByRole('region', { name: 'Disponibilidad' });
+
+    expect(within(grid).getAllByText('Ocupado')).toHaveLength(1);
+    expect(within(grid).getByText('09:00 a 10:30')).toBeInTheDocument();
+  });
+
+  it('groups own slots by their times when the own bookings cannot be loaded', async () => {
+    server.use(
+      sessionHandler(clientUser),
+      availabilityHandler({ [ROOM.boardroom]: { 4: 'own', 5: 'own' } }),
+      http.get('/api/v1/bookings', () => HttpResponse.error()),
+    );
+    renderApp(`/?date=${THURSDAY}`);
+
+    const grid = await screen.findByRole('region', { name: 'Disponibilidad' });
+
+    expect(within(grid).getByText('Tu reserva')).toBeInTheDocument();
+    expect(within(grid).getByText('10:00 a 11:00')).toBeInTheDocument();
   });
 
   it('shows slot times in Argentina time', async () => {

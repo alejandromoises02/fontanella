@@ -11,6 +11,7 @@ const app = buildApp({
   db,
   auth: config.auth,
   rateLimit: config.rateLimit,
+  bookingRules: config.bookingRules,
   logger: createLoggerOptions(config.logLevel),
 });
 

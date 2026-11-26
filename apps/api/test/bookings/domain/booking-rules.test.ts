@@ -62,8 +62,21 @@ describe('booking schedule rules', () => {
       expect(violation(local(TUESDAY, '10:00'), local(TUESDAY, end))).toBe('INVALID_DURATION');
     });
 
-    it('rejects more than 8 hours', () => {
-      expect(violation(local(TUESDAY, '08:00'), local(TUESDAY, '16:30'))).toBe('INVALID_DURATION');
+    it('accepts more than 8 hours without a maximum', () => {
+      expect(violation(local(TUESDAY, '08:00'), local(TUESDAY, '16:30'))).toBeUndefined();
+    });
+
+    it('accepts a full business day without a maximum', () => {
+      expect(violation(local(TUESDAY, '08:00'), local(TUESDAY, '20:00'))).toBeUndefined();
+    });
+
+    it('does not mention a maximum in the duration message without one', () => {
+      expect(() =>
+        validateBookingSchedule(
+          { startsAt: local(TUESDAY, '10:00'), endsAt: local(TUESDAY, '10:00') },
+          NOW,
+        ),
+      ).toThrow('A booking must last at least 30 minutes within the same day');
     });
 
     it('rejects a booking that ends on another day', () => {
@@ -136,6 +149,42 @@ describe('booking schedule rules', () => {
   describe('rule order', () => {
     it('reports only the first broken rule', () => {
       expect(violation(local(TUESDAY, '07:15'), local(TUESDAY, '07:45'))).toBe('INVALID_TIME_SLOT');
+    });
+  });
+
+  describe('configured maximum duration', () => {
+    const fourHours = { maxDurationMinutes: 240 };
+
+    function limitedViolation(startsAt: Date, endsAt: Date): string | undefined {
+      try {
+        validateBookingSchedule({ startsAt, endsAt }, NOW, fourHours);
+        return undefined;
+      } catch (error) {
+        if (error instanceof BookingRuleError) {
+          return error.code;
+        }
+        throw error;
+      }
+    }
+
+    it('accepts a booking equal to the maximum', () => {
+      expect(limitedViolation(local(TUESDAY, '10:00'), local(TUESDAY, '14:00'))).toBeUndefined();
+    });
+
+    it('rejects a booking longer than the maximum', () => {
+      expect(limitedViolation(local(TUESDAY, '10:00'), local(TUESDAY, '14:30'))).toBe(
+        'INVALID_DURATION',
+      );
+    });
+
+    it('treats a null maximum as no maximum', () => {
+      expect(() =>
+        validateBookingSchedule(
+          { startsAt: local(TUESDAY, '08:00'), endsAt: local(TUESDAY, '20:00') },
+          NOW,
+          { maxDurationMinutes: null },
+        ),
+      ).not.toThrow();
     });
   });
 

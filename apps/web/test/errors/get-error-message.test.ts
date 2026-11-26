@@ -23,6 +23,14 @@ describe('getErrorMessage', () => {
     );
   });
 
+  it('translates INVALID_DURATION without a fixed maximum', () => {
+    const error = new ApiError({ status: 422, code: 'INVALID_DURATION', requestId: 'r1' });
+
+    expect(getErrorMessage(error)).toBe(
+      'La reserva debe durar al menos 30 minutos, terminar el mismo día y no superar la duración máxima permitida.',
+    );
+  });
+
   it('uses the generic message for a response outside the error format', () => {
     const error = new ApiError({ status: 502, code: null, requestId: null });
 
