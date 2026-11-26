@@ -46,3 +46,27 @@
 .where {
   flex: 1;
 }
+
+@media (max-width: 47.99em) {
+  .intro {
+    margin-bottom: var(--mantine-spacing-md);
+  }
+
+  .intro h1 {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--mantine-spacing-xs);
+  }
+
+  .when {
+    min-width: 0;
+  }
+}

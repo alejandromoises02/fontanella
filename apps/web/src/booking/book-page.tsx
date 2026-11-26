@@ -45,6 +45,14 @@ export function BookPage() {
   const [selection, setSelection] = useState<SlotSelection | null>(null);
   const [confirmed, setConfirmed] = useState<string[]>([]);
   const [openBookingId, setOpenBookingId] = useState<string | null>(null);
+  const [roomByFacility, setRoomByFacility] = useState<Record<string, string>>({});
+  const activeRoomId = facilityId ? roomByFacility[facilityId] : undefined;
+
+  const changeRoom = (roomId: string) => {
+    if (facilityId) {
+      setRoomByFacility((current) => ({ ...current, [facilityId]: roomId }));
+    }
+  };
   const openBooking = ownBookings.data?.items.find((booking) => booking.id === openBookingId);
 
   const confirmBooking = ({ startsAt, endsAt }: { startsAt: string; endsAt: string }) => {
@@ -89,14 +97,19 @@ export function BookPage() {
   };
 
   return (
-    <Container size="lg" py="xl">
+    <Container size="lg" py={{ base: 'md', sm: 'xl' }}>
       <div className={classes.intro}>
         <Title order={1}>Reservar una sala</Title>
         <Text className={classes.subtitle}>Elija un horario libre para reservar.</Text>
       </div>
 
-      <Group mb="md" align="flex-end">
-        <DateField value={date} today={today} onChange={(value) => updateSearch('date', value)} />
+      <Group mb="md" align="flex-end" className={classes.filters}>
+        <DateField
+          value={date}
+          today={today}
+          onChange={(value) => updateSearch('date', value)}
+          className={classes.dateField}
+        />
         <Select
           label="Instalación"
           data={
@@ -105,13 +118,13 @@ export function BookPage() {
           value={facilityId ?? null}
           onChange={(value) => updateSearch('facility', value)}
           allowDeselect={false}
-          w={220}
+          className={classes.facilityField}
         />
       </Group>
 
       <Paper
         className={classes.card}
-        p="md"
+        p={{ base: 'xs', sm: 'md' }}
         radius="lg"
         mod={{ loading: !availability.data && !error }}
       >
@@ -137,8 +150,10 @@ export function BookPage() {
             maxDurationMinutes={bookingRules.data?.maxDurationMinutes ?? null}
             now={date === today ? now : null}
             confirmed={confirmed}
+            activeRoomId={activeRoomId}
             onSelect={selectSlot}
             onOpenBooking={setOpenBookingId}
+            onRoomChange={changeRoom}
           />
         ) : (
           <Center py="xl">

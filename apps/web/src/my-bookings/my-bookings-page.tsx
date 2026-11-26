@@ -64,7 +64,7 @@ export function MyBookingsPage() {
   }
 
   return (
-    <Container size="lg" py="xl">
+    <Container size="lg" py={{ base: 'md', sm: 'xl' }}>
       <div className={classes.intro}>
         <Title order={1}>Mis reservas</Title>
         <Text className={classes.subtitle}>Consulte y cancele las reservas de su empresa.</Text>
@@ -77,7 +77,7 @@ export function MyBookingsPage() {
         onChange={(value) => navigate({ view: value as MyBookingsView })}
       />
 
-      <Paper className={classes.card} p="lg" radius="lg">
+      <Paper className={classes.card} p={{ base: 'md', sm: 'lg' }} radius="lg">
         {bookings.isError ? (
           <Stack align="flex-start">
             <Alert color="red" w="100%">
