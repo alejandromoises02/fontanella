@@ -1,7 +1,7 @@
 import { focusManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   availabilityFor,
   bookingRulesHandler,
@@ -31,6 +31,15 @@ async function openForm(slot = 'Boardroom, 10:00') {
   const dialog = await screen.findByRole('dialog', { name: 'Reservar Boardroom' });
   return { ...rendered, dialog };
 }
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-26T11:00:00.000Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('Booking form', () => {
   it('shows the facility and offers the possible ends with 30 minutes selected', async () => {
