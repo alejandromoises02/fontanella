@@ -11,6 +11,7 @@ import {
   type PeriodPreset,
   previousPeriod,
 } from './metrics-period';
+import { HeatmapSection } from './heatmap-section';
 import { OccupancySection } from './occupancy-section';
 import { SummarySection } from './summary-section';
 
@@ -101,6 +102,8 @@ export function MetricsPage() {
         <OccupancySection period={period} />
         <CompaniesSection period={period} />
       </SimpleGrid>
+
+      <HeatmapSection period={period} />
     </Container>
   );
 }

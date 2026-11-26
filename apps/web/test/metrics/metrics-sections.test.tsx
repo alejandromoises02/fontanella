@@ -84,3 +84,51 @@ describe('Company usage in the dashboard', () => {
     expect(brightline).toHaveTextContent('Dada de baja');
   });
 });
+
+describe('Heatmap in the dashboard', () => {
+  it('names each cell with the day, the slot and the occupancy', async () => {
+    server.use(...metricsHandlers());
+    await openMetrics();
+
+    const heatmap = await screen.findByRole('region', { name: 'Ocupación por día y horario' });
+
+    expect(await within(heatmap).findByLabelText('Lunes 15:00, 20 %')).toBeInTheDocument();
+    expect(within(heatmap).getAllByRole('gridcell')).toHaveLength(120);
+  });
+
+  it('requests the heatmap of one facility', async () => {
+    const tracker = trackMetrics();
+    server.use(...metricsHandlers(tracker.onRequest));
+    const { user } = await openMetrics();
+    const heatmap = await screen.findByRole('region', { name: 'Ocupación por día y horario' });
+
+    await user.click(within(heatmap).getByRole('combobox', { name: 'Instalación' }));
+    await user.click(await screen.findByRole('option', { name: 'Riverside' }));
+
+    await waitFor(() =>
+      expect(tracker.last('heatmap')).toMatchObject({
+        facilityId: '10000000-0000-4000-8000-000000000002',
+      }),
+    );
+  });
+});
+
+describe('Metrics errors', () => {
+  it('shows the error in the failing section and keeps the others', async () => {
+    server.use(
+      http.get('/api/v1/admin/metrics/heatmap', () =>
+        HttpResponse.json({ error: { code: 'INTERNAL_ERROR', message: 'x' } }, { status: 500 }),
+      ),
+      ...metricsHandlers(),
+    );
+    await openMetrics();
+
+    const heatmap = await screen.findByRole('region', { name: 'Ocupación por día y horario' });
+
+    expect(await within(heatmap).findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(within(heatmap).getByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Resumen del período' })).toHaveTextContent(
+      '78 h',
+    );
+  });
+});

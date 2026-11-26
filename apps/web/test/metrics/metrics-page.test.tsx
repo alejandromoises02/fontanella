@@ -22,7 +22,7 @@ describe('Dashboard period', () => {
     await openMetrics();
 
     await waitFor(() => {
-      for (const endpoint of ['occupancy', 'companies']) {
+      for (const endpoint of ['occupancy', 'companies', 'heatmap']) {
         expect(tracker.last(endpoint)).toMatchObject({ from: '2026-10-29', to: '2026-11-25' });
       }
     });
