@@ -24,12 +24,15 @@ import { MY_BOOKINGS_PAGE_SIZE, useMyBookings, type MyBookingsView } from './use
 
 const VIEWS: { label: string; value: MyBookingsView }[] = [
   { label: 'Próximas', value: 'upcoming' },
+  { label: 'Historial', value: 'history' },
   { label: 'Canceladas', value: 'cancelled' },
 ];
 
 export function MyBookingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const view: MyBookingsView = searchParams.get('view') === 'cancelled' ? 'cancelled' : 'upcoming';
+  const requestedView = searchParams.get('view');
+  const view: MyBookingsView =
+    VIEWS.find((option) => option.value === requestedView)?.value ?? 'upcoming';
   const page = Math.max(1, Number(searchParams.get('page') ?? 1) || 1);
   const bookings = useMyBookings(view, page);
   const [cancelling, setCancelling] = useState<BookingDetailResponse | null>(null);
@@ -37,8 +40,8 @@ export function MyBookingsPage() {
   const navigate = (next: { view?: MyBookingsView; page?: number }) => {
     const params = new URLSearchParams();
     const nextView = next.view ?? view;
-    if (nextView === 'cancelled') {
-      params.set('view', 'cancelled');
+    if (nextView !== 'upcoming') {
+      params.set('view', nextView);
     }
     const nextPage = next.page ?? 1;
     if (nextPage > 1) {
@@ -95,7 +98,11 @@ export function MyBookingsPage() {
                 <BookingItem
                   key={booking.id}
                   booking={booking}
-                  onCancel={hasStarted(booking) ? undefined : () => setCancelling(booking)}
+                  onCancel={
+                    view !== 'upcoming' || hasStarted(booking)
+                      ? undefined
+                      : () => setCancelling(booking)
+                  }
                 />
               ))}
             </ul>
@@ -122,6 +129,9 @@ export function MyBookingsPage() {
 function EmptyState({ view }: { view: MyBookingsView }) {
   if (view === 'cancelled') {
     return <Text c="dimmed">No tiene reservas canceladas.</Text>;
+  }
+  if (view === 'history') {
+    return <Text c="dimmed">Todavía no tiene reservas realizadas.</Text>;
   }
   return (
     <Stack gap="xs" align="flex-start">

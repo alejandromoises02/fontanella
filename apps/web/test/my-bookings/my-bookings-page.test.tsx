@@ -103,6 +103,7 @@ describe('My bookings', () => {
     expect(screen.getByText('Mantenimiento de urgencia')).toBeInTheDocument();
     expect(screen.getByText('Cancelada por su empresa')).toBeInTheDocument();
     expect(queries.at(-1)?.get('status')).toBe('cancelled');
+    expect(queries.at(-1)?.get('order')).toBe('desc');
   });
 
   it('pages through more than 20 bookings', async () => {
@@ -157,5 +158,50 @@ describe('My bookings', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(20);
     expect(screen.queryByText('No tiene reservas próximas.')).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('');
+  });
+
+  it('shows past bookings in the history, most recent first, without cancelling', async () => {
+    freezeTime('2026-11-26T15:00:00.000Z');
+    const queries: URLSearchParams[] = [];
+    server.use(
+      sessionHandler(clientUser),
+      bookingsHandler(
+        (query) =>
+          query.get('to')
+            ? [
+                ownBooking(ROOM.studio, slotStart('2026-11-20', 2), slotStart('2026-11-20', 4)),
+                ownBooking(ROOM.focus, slotStart('2026-11-10', 6), slotStart('2026-11-10', 8)),
+              ]
+            : [],
+        (query) => queries.push(query),
+      ),
+    );
+    const { user } = renderApp('/my-bookings');
+
+    await screen.findByText('No tiene reservas próximas.');
+    await user.click(screen.getByRole('radio', { name: 'Historial' }));
+
+    const list = await screen.findByRole('list', { name: 'Reservas' });
+    const [latest, earlier] = within(list).getAllByRole('listitem');
+
+    expect(within(latest as HTMLElement).getByText('viernes, 20 de noviembre')).toBeInTheDocument();
+    expect(within(earlier as HTMLElement).getByText('martes, 10 de noviembre')).toBeInTheDocument();
+    expect(
+      within(list).queryByRole('button', { name: 'Cancelar reserva' }),
+    ).not.toBeInTheDocument();
+    expect(queries.at(-1)?.get('status')).toBe('confirmed');
+    expect(queries.at(-1)?.get('to')).toBe('2026-11-25');
+    expect(queries.at(-1)?.get('order')).toBe('desc');
+    expect(queries.at(-1)?.get('from')).toBeNull();
+  });
+
+  it('explains when there is no history yet', async () => {
+    server.use(
+      sessionHandler(clientUser),
+      bookingsHandler(() => []),
+    );
+    renderApp('/my-bookings?view=history');
+
+    expect(await screen.findByText('Todavía no tiene reservas realizadas.')).toBeInTheDocument();
   });
 });
