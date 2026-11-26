@@ -14,19 +14,25 @@ Commit propuesto: `feat(web): list own bookings`
 
 Commit propuesto: `feat(web): cancel own bookings`
 
-- [ ] 2.1 Escribir los tests de "Cancelación con confirmación" (cancelar con `200`, notificación y reserva fuera de "Próximas"; "Volver" sin solicitud; reserva ya empezada sin acción con `vi.setSystemTime`), "Cancelación rechazada" (`409 BOOKING_ALREADY_CANCELLED` con mensaje y nueva consulta) y "Detalle de una reserva propia desde la grilla" (cancelar desde el tramo y ver los bloques libres; tramo sin reserva conocida no elegible), y los unitarios de `buildSegments` con `bookingId`; registrar el RED
-- [ ] 2.2 Implementar `useCancelBooking`, `CancelBookingDialog`, `BookingDetailDialog`, `bookingId` en `buildSegments` y los tramos propios como botones (design, decisiones 2 y 3); verificar GREEN
-- [ ] 2.3 Escribir el E2E: reservar desde la grilla, cancelar desde "Mis reservas", ver "Reserva cancelada" y comprobar en la grilla que el bloque vuelve a estar libre; verificar `pnpm e2e` en verde
-- [ ] 2.4 Verificar con Playwright contra la base local la cancelación desde "Mis reservas" y desde la grilla, con capturas
-- [ ] 2.5 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
+- [x] 2.1 Escribir los tests de "Cancelación con confirmación" (cancelar con `200`, notificación y reserva fuera de "Próximas"; "Volver" sin solicitud; reserva ya empezada sin acción con `vi.setSystemTime`), "Cancelación rechazada" (`409 BOOKING_ALREADY_CANCELLED` con mensaje y nueva consulta) y "Detalle de una reserva propia desde la grilla" (cancelar desde el tramo y ver los bloques libres; tramo sin reserva conocida no elegible), y los unitarios de `buildSegments` con `bookingId`; registrar el RED
+- [x] 2.2 Implementar `useCancelBooking`, `CancelBookingDialog`, `BookingDetailDialog`, `bookingId` en `buildSegments` y los tramos propios como botones (design, decisiones 2 y 3); verificar GREEN
+- [x] 2.3 Escribir el E2E: reservar desde la grilla, cancelar desde "Mis reservas", ver "Reserva cancelada" y comprobar en la grilla que el bloque vuelve a estar libre; verificar `pnpm e2e` en verde
+- [x] 2.4 Verificar con Playwright contra la base local la cancelación desde "Mis reservas" y desde la grilla, con capturas
+- [x] 2.5 Verificar `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm e2e` en verde
 
 ## Registro de RED observado
 
 | Tarea | Test | Motivo del fallo |
 |---|---|---|
 | 1.1 | `test/my-bookings/my-bookings-page.test.tsx` (4 tests) | `Unable to find role="list" and name "Reservas"` y textos ausentes: `/my-bookings` mostraba la página provisional |
+| 2.1 | `test/my-bookings/cancel-booking.test.tsx` (6 tests), `test/booking/segments.test.ts` (1 test) | No existían el botón "Cancelar reserva", el diálogo de confirmación ni los tramos propios como botones; `buildSegments` no conservaba el identificador. **Pasaron desde el inicio:** "reserva ya empezada sin acción" y "tramo sin reserva conocida no elegible", porque prueban la ausencia de una acción que todavía no existía; quedan como tests del comportamiento |
+| 2.4 | `test/my-bookings/my-bookings-page.test.tsx` ("goes back to the last page with bookings…") | Detectado al verificar con Playwright: al cancelar la única reserva de la página 2, la página quedaba vacía y mostraba "No tiene reservas próximas." aunque la página 1 tenía 20. Ahora se redirige a la última página con reservas |
+
+## Notas de implementación
+
+- Las notificaciones de Mantine viven en un store global que sobrevivía entre tests: un test veía la notificación del anterior. `test/setup.ts` limpia las notificaciones y su cola después de cada test.
+- Verificado con Playwright contra la base local (viernes 4): cancelación de Studio de 10:00 a 11:00 desde "Mis reservas" (en la página 2, con "Studio vuelve a estar disponible de 10:00 a 11:00.") y de Boardroom de 14:00 a 15:30 desde el detalle de su tramo en la grilla, con los bloques de 14:00, 14:30 y 15:00 libres después; la API confirma ambas como canceladas por la empresa y la vista "Canceladas" las muestra.
 
 ## Workflow follow-up
 
-- Documentar en el README el historial de reservas pasadas como mejora.
 - Archivar el change después de su revisión.

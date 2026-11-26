@@ -14,10 +14,11 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import type { ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { formatLongDate, formatTime, todayInArgentina } from '../booking/time';
+import { useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { getErrorMessage } from '../errors/get-error-message';
+import { bookingDateLabel, bookingTimeLabel, hasStarted } from './booking-summary';
+import { CancelBookingDialog } from './cancel-booking-dialog';
 import classes from './my-bookings-page.module.css';
 import { MY_BOOKINGS_PAGE_SIZE, useMyBookings, type MyBookingsView } from './use-my-bookings';
 
@@ -31,6 +32,7 @@ export function MyBookingsPage() {
   const view: MyBookingsView = searchParams.get('view') === 'cancelled' ? 'cancelled' : 'upcoming';
   const page = Math.max(1, Number(searchParams.get('page') ?? 1) || 1);
   const bookings = useMyBookings(view, page);
+  const [cancelling, setCancelling] = useState<BookingDetailResponse | null>(null);
 
   const navigate = (next: { view?: MyBookingsView; page?: number }) => {
     const params = new URLSearchParams();
@@ -46,6 +48,17 @@ export function MyBookingsPage() {
   };
 
   const totalPages = bookings.data ? Math.ceil(bookings.data.total / MY_BOOKINGS_PAGE_SIZE) : 0;
+
+  if (bookings.data && bookings.data.items.length === 0 && totalPages > 0 && page > totalPages) {
+    const params = new URLSearchParams(searchParams);
+    if (totalPages > 1) {
+      params.set('page', String(totalPages));
+    } else {
+      params.delete('page');
+    }
+    const search = params.toString();
+    return <Navigate to={search ? `?${search}` : '.'} replace />;
+  }
 
   return (
     <Container size="lg" py="xl">
@@ -79,7 +92,11 @@ export function MyBookingsPage() {
           <Stack>
             <ul className={classes.list} aria-label="Reservas">
               {bookings.data.items.map((booking) => (
-                <BookingItem key={booking.id} booking={booking} />
+                <BookingItem
+                  key={booking.id}
+                  booking={booking}
+                  onCancel={hasStarted(booking) ? undefined : () => setCancelling(booking)}
+                />
               ))}
             </ul>
             {totalPages > 1 && (
@@ -94,6 +111,10 @@ export function MyBookingsPage() {
           </Stack>
         )}
       </Paper>
+
+      {cancelling && (
+        <CancelBookingDialog booking={cancelling} onClose={() => setCancelling(null)} />
+      )}
     </Container>
   );
 }
@@ -112,15 +133,12 @@ function EmptyState({ view }: { view: MyBookingsView }) {
   );
 }
 
-export function bookingDateLabel(booking: BookingDetailResponse): string {
-  return formatLongDate(todayInArgentina(new Date(booking.startsAt)));
+interface BookingItemProps {
+  booking: BookingDetailResponse;
+  onCancel: (() => void) | undefined;
 }
 
-export function bookingTimeLabel(booking: BookingDetailResponse): string {
-  return `${formatTime(booking.startsAt)} a ${formatTime(booking.endsAt)}`;
-}
-
-function BookingItem({ booking, action }: { booking: BookingDetailResponse; action?: ReactNode }) {
+function BookingItem({ booking, onCancel }: BookingItemProps) {
   return (
     <li className={classes.item}>
       <div className={classes.when}>
@@ -149,7 +167,11 @@ function BookingItem({ booking, action }: { booking: BookingDetailResponse; acti
           )}
         </div>
       ) : (
-        action
+        onCancel && (
+          <Button variant="light" color="red" onClick={onCancel}>
+            Cancelar reserva
+          </Button>
+        )
       )}
     </li>
   );

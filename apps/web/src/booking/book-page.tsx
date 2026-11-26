@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router';
 import { getErrorMessage } from '../errors/get-error-message';
 import { notifyError } from '../errors/notify-error';
 import { AvailabilityGrid, type SlotSelection } from './availability-grid';
+import { BookingDetailDialog } from '../my-bookings/booking-detail-dialog';
 import { BookingModal } from './booking-modal';
 import { DateField } from './date-field';
 import classes from './book-page.module.css';
@@ -43,6 +44,8 @@ export function BookPage() {
   const createBooking = useCreateBooking();
   const [selection, setSelection] = useState<SlotSelection | null>(null);
   const [confirmed, setConfirmed] = useState<string[]>([]);
+  const [openBookingId, setOpenBookingId] = useState<string | null>(null);
+  const openBooking = ownBookings.data?.items.find((booking) => booking.id === openBookingId);
 
   const confirmBooking = ({ startsAt, endsAt }: { startsAt: string; endsAt: string }) => {
     if (!selection) {
@@ -125,6 +128,7 @@ export function BookPage() {
             availability={availability.data}
             ownBookings={
               ownBookings.data?.items.map((booking) => ({
+                id: booking.id,
                 roomId: booking.room.id,
                 startsAt: booking.startsAt,
                 endsAt: booking.endsAt,
@@ -134,6 +138,7 @@ export function BookPage() {
             now={date === today ? now : null}
             confirmed={confirmed}
             onSelect={selectSlot}
+            onOpenBooking={setOpenBookingId}
           />
         ) : (
           <Center py="xl">
@@ -152,6 +157,14 @@ export function BookPage() {
           submitting={createBooking.isPending}
           onClose={() => setSelection(null)}
           onConfirm={confirmBooking}
+        />
+      )}
+
+      {openBooking && (
+        <BookingDetailDialog
+          key={openBooking.id}
+          booking={openBooking}
+          onClose={() => setOpenBookingId(null)}
         />
       )}
     </Container>

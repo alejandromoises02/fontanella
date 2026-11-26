@@ -74,4 +74,12 @@ describe('buildSegments', () => {
     expect(segments.at(-1)).toMatchObject({ status: 'occupied', startIndex: 22, slotCount: 2 });
     expect(segments.at(-1)?.endsAt).toBe('2026-11-26T23:00:00.000Z');
   });
+
+  it('keeps the booking id of own segments', () => {
+    const segments = buildSegments(slots({ 4: 'own', 5: 'own' }), [
+      { id: 'booking-1', startsAt: slotStart(DATE, 4), endsAt: slotStart(DATE, 6) },
+    ]);
+
+    expect(segments.find((segment) => segment.status === 'own')?.bookingId).toBe('booking-1');
+  });
 });

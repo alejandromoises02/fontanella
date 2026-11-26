@@ -138,4 +138,24 @@ describe('My bookings', () => {
     );
     expect(pages.at(-1)).toBe('2');
   });
+
+  it('goes back to the last page with bookings when the current page is empty', async () => {
+    const all = Array.from({ length: 20 }, (_, index) =>
+      ownBooking(ROOM.boardroom, slotStart(THURSDAY, index), slotStart(THURSDAY, index + 1)),
+    );
+    server.use(
+      sessionHandler(clientUser),
+      bookingsHandler((query) => {
+        const page = Number(query.get('page') ?? 1);
+        return { items: all.slice((page - 1) * 20, page * 20), total: all.length };
+      }),
+    );
+    const { router } = renderApp('/my-bookings?page=2');
+
+    const list = await screen.findByRole('list', { name: 'Reservas' });
+
+    expect(within(list).getAllByRole('listitem')).toHaveLength(20);
+    expect(screen.queryByText('No tiene reservas próximas.')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
 });

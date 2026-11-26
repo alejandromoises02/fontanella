@@ -5,6 +5,7 @@ const SLOT_MS = 30 * 60 * 1000;
 type Slot = AvailabilityResponse['rooms'][number]['slots'][number];
 
 export interface BookingRange {
+  id?: string;
   startsAt: string;
   endsAt: string;
 }
@@ -15,6 +16,7 @@ export interface Segment {
   slotCount: number;
   startsAt: string;
   endsAt: string;
+  bookingId?: string;
 }
 
 function contains(booking: BookingRange, slot: Slot): boolean {
@@ -33,8 +35,8 @@ export function buildSegments(slots: Slot[], ownBookings: BookingRange[]): Segme
       break;
     }
     let next = index + 1;
+    const booking = slot.status === 'own' ? bookingFor(slot) : undefined;
     if (slot.status !== 'free') {
-      const booking = slot.status === 'own' ? bookingFor(slot) : undefined;
       while (next < slots.length) {
         const candidate = slots[next];
         if (!candidate || candidate.status !== slot.status) {
@@ -53,6 +55,7 @@ export function buildSegments(slots: Slot[], ownBookings: BookingRange[]): Segme
       slotCount: next - index,
       startsAt: slot.startsAt,
       endsAt: new Date(Date.parse(last.startsAt) + SLOT_MS).toISOString(),
+      ...(booking?.id ? { bookingId: booking.id } : {}),
     });
     index = next;
   }
