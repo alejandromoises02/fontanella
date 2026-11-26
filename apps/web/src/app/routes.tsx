@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { BookPage } from '../booking/book-page';
 import { ProtectedLayout } from '../layout/protected-layout';
 import { LoginPage } from '../login/login-page';
+import { MyBookingsPage } from '../my-bookings/my-bookings-page';
 import { NotFoundPage } from '../pages/not-found-page';
 import { PlaceholderPage } from '../pages/placeholder-page';
 import { RedirectIfSession, RequireRole, RequireSession } from '../session/route-guards';
@@ -21,7 +22,7 @@ export const routes: RouteObject[] = [
             element: <ProtectedLayout />,
             children: [
               { path: '/', element: <BookPage /> },
-              { path: '/my-bookings', element: <PlaceholderPage title="Mis reservas" /> },
+              { path: '/my-bookings', element: <MyBookingsPage /> },
             ],
           },
         ],
